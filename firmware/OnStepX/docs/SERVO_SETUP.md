@@ -171,9 +171,9 @@ Treat them as:
 - not as an exact description of the current wiring between settings
 
 If there is a conflict, trust the current code path in:
-- [Config.defaults.h](/c:/Users/hjd19/Documents/Programs/GitHub/OnStepX/src/Config.defaults.h)
-- [Mount.axis.cpp](/c:/Users/hjd19/Documents/Programs/GitHub/OnStepX/src/telescope/mount/Mount.axis.cpp)
-- [Validate.h](/c:/Users/hjd19/Documents/Programs/GitHub/OnStepX/src/Validate.h)
+- [Config.defaults.h](../src/Config.defaults.h)
+- [Mount.axis.cpp](../src/telescope/mount/Mount.axis.cpp)
+- [Validate.h](../src/Validate.h)
 
 ## Minimum settings to get right first
 
