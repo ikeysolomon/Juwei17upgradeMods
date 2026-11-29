@@ -6,7 +6,7 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 
 ## JUWEI17 board modifications
 
-These photos show the modified PCB, new stepper motor drivers, and added UART and FRAM wiring. They are not wiring diagrams: check your board revision and the [JUWEI17 pinmap](firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) before copying a connection.
+Use the [wiring schematic](assets/juwei17-inferred-schematic.svg) alongside the photos below. It shows the shared UART, the MS1 address strap, and the FRAM wiring on the photographed v1 board. The [schematic guide](docs/juwei17-schematic.md) explains how to read the figures, which connections are inferred, and what to check on your own board.
 
 ![JUWEI17 controller and driver wiring overview](assets/juwei17-board-overview.jpg)
 
@@ -14,7 +14,7 @@ These photos show the modified PCB, new stepper motor drivers, and added UART an
 
 ![JUWEI17 wiring close-up](assets/juwei17-wiring-closeup.jpg)
 
-*Controller wiring close-up. Signal assignments are in the pinmap linked above.*
+*Controller wiring close-up. Figure C in the schematic uses this same orientation.*
 
 ![JUWEI17 driver wiring detail](assets/juwei17-driver-detail.jpg)
 
@@ -43,7 +43,7 @@ Both RA and DEC axes are configured for TMC2209 UART operation:
 
 UART lets OnStepX set the driver microsteps and run/hold current settings. The original drivers were V985 TMC2209 modules which are not UART enabled. These were replaced with 2x BigTreeTech (BTT) v1.3 TMC2209. Their supplied heatsinks were found to be too tall for the JUWEI17 cavity. Shorter [heatsinks](https://www.ebay.com.au/itm/184650895461) were needed. Check clearance, cooling, and the current setting for the stepper motor drivers you actually install.
 
-The TMC2209 UART interface is single-wire. The ESP32 TX/RX labels describe the controller-side signals; confirm how the JUWEI17 board joins them to the driver's UART pin. Maintain a common signal ground and compatible logic levels. Do not connect ESP32 GPIO to the motor-supply rail.
+The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
 ### Driver addresses and board revisions
 
@@ -57,7 +57,7 @@ RA and DEC share the UART bus, so they need different addresses. The pinmap expe
 The JUWEI17 pinmap sets both axes' M0/M1 control pins to `OFF`. Firmware cannot set these address inputs for you; the module/socket wiring must establish them.
 
 - **Original V985 modules:** verify the pin labels, onboard pulls, and socket connections on your actual revision. This repository does not include a verified V985 schematic or jumper map.
-- **BTT v1.3 replacements:** use the schematic and pinout for the exact module revision. Check the UART solder bridge and MS1/MS2 connections before fitting it; do not assume a V985 modification transfers directly. BTT publishes module documentation in its [TMC2209 repository](https://github.com/bigtreetech/BIGTREETECH-TMC2209-V1.2).
+- **BTT v1.3 replacements:** check the UART selection and MS1/MS2 connections before fitting the module. BTT's [TMC2209 documentation](https://global.bttwiki.com/TMC2209.html) is a useful reference for the UART header layout; confirm it on the module you have.
 - **Other revisions:** establish the same chip-level address states from their own documentation. The photos here are not enough to identify which jumper or pad to change.
 
 Disconnect USB and motor power before checking continuity or changing wiring. Confirm that no socket connection drives an address input against its strap, and that both modules' PDN_UART signals reach the shared bus. HIGH means the module's compatible logic supply, not 12 V. If you cannot confirm the connections, stop rather than guessing.

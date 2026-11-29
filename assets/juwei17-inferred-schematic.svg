@@ -1,0 +1,800 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2460" height="2545" viewBox="0 0 2460 2545" role="img" aria-labelledby="sheet-title sheet-desc">
+<title id="sheet-title">JUWEI17 v1 upgrade wiring</title>
+<desc id="sheet-desc">ESP32 and TMC2209 wiring, a top view of the driver wires, and a photo-oriented view of the FRAM and RTC bus.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
+.title{font-size:31px;font-weight:700}.sub{font-size:18px}.h2{font-size:21px;font-weight:700}
+.ref{font-size:16px;font-weight:700}.pn{font-size:13px}.num{font-size:10px;fill:#777}.ft{font-size:12.5px}
+.small{font-size:14px}.tiny{font-size:12px}.warn{fill:#8b3e00}.green{fill:#0f7a45}.b{font-weight:700}
+.panel{fill:#f7f9fc;stroke:#c9d3df;stroke-width:1.5}.note{fill:#fffdf3;stroke:#d9c58a;stroke-width:1.3}
+.ic{fill:#fff;stroke:#222;stroke-width:2.2}.icinf{fill:#fffaf3;stroke:#b35c00;stroke-width:2;stroke-dasharray:7 5}
+.modic{fill:#fcfcf7;stroke:#222;stroke-width:2.2}.chip{fill:#eef2f8;stroke:#4a5566;stroke-width:1.5}
+.conn{fill:#fff;stroke:#222;stroke-width:2}.pin{stroke:#222;stroke-width:2;fill:none}
+.stock{stroke:#1f4e79;stroke-width:2.2;fill:none}.inf{stroke:#b35c00;stroke-width:2;stroke-dasharray:8 6;fill:none}
+.int{stroke:#6b7685;stroke-width:1.6;fill:none}.inti{stroke:#b35c00;stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.mod{stroke:#138a4f;stroke-width:4;fill:none;stroke-linejoin:round}
+.wred{stroke:#d01f1f;stroke-width:3.5;fill:none}.wblk{stroke:#111;stroke-width:3.5;fill:none}
+.wyel{stroke:#e0b000;stroke-width:3.5;fill:none}.wbrn{stroke:#8b5a2b;stroke-width:3.5;fill:none}
+.gnd{stroke:#222;stroke-width:2;fill:none}.ncx{stroke:#c00;stroke-width:2}
+.dot{fill:#1f4e79}.dotm{fill:#138a4f}.doti{fill:#b35c00}
+.flag{fill:#eaf2fb;stroke:#1f4e79;stroke-width:1.4}.flagm{fill:#e6f5ec;stroke:#138a4f;stroke-width:1.6}
+.flagi{fill:#fff3e6;stroke:#b35c00;stroke-width:1.4;stroke-dasharray:4 3}
+.heat{fill:#e3e6ea;stroke:#9aa3ad;stroke-width:1.5}.pcb{fill:#e9f3ec;stroke:#7aa58a;stroke-width:1.5}
+.modpcb{fill:#c9374a;fill-opacity:.18;stroke:#9b2335;stroke-width:1.5}
+.padc{fill:#d9d9d9;stroke:#555;stroke-width:1.5}
+.sleeve{fill:#138a4f;fill-opacity:.35;stroke:#0b5e35;stroke-width:1.5}
+.can{fill:#d7dbe0;stroke:#6b7480;stroke-width:1.5}
+.fram{fill:#222;stroke:#000;stroke-width:1}.capy{fill:#f2c230;stroke:#9a7a10;stroke-width:1.5}
+.ccap{fill:#3a3f46;stroke:#111;stroke-width:1.5}
+</style>
+<rect width="2460" height="2545" fill="#fff"/>
+<text x="30" y="46" class="title">JUWEI17 v1 upgrade wiring — ESP32, TMC2209 UART and FRAM</text>
+<text x="30" y="76" class="sub">Wiring reference based on the board photos, OnStepX pinmap and component documentation.</text>
+<text x="30" y="102" class="sub warn">Verify connections with USB and motor power disconnected.</text>
+<path d="M30 140 L80 140" class="stock"/>
+<text x="88" y="145" class="small">board signal (reference)</text>
+<path d="M310 140 L360 140" class="mod"/>
+<text x="368" y="145" class="small">added green wire (photo)</text>
+<path d="M560 140 L610 140" class="inf"/>
+<text x="618" y="145" class="small">inferred / check on board</text>
+<path d="M800 140 L850 140" class="int"/>
+<text x="858" y="145" class="small">inside module</text>
+<path d="M980 140 L1005 140" class="wred"/>
+<path d="M1005 140 L1030 140" class="wblk"/>
+<text x="1038" y="145" class="small">FRAM red / black</text>
+<path d="M1180 140 L1205 140" class="wyel"/>
+<path d="M1205 140 L1230 140" class="wbrn"/>
+<text x="1238" y="145" class="small">FRAM yellow / brown</text>
+<polygon points="1395,140 1404,129 1443,129 1443,151 1404,151" class="flag"/>
+<text x="1410" y="144.5" class="ft">NET</text>
+<text x="1465" y="145" class="small">net flag (same name = connected)</text>
+<path d="M1707 134 L1719 146 M1707 146 L1719 134" class="ncx"/>
+<text x="1729" y="145" class="small">no external connection</text>
+<text x="1960" y="145" class="small warn">? = unverified connection</text>
+<rect x="20" y="190" width="2420" height="1120" rx="8" class="panel"/>
+<text x="40" y="222" class="h2">A. ESP32, TMC2209 drivers and shared UART</text>
+<rect x="330" y="290" width="360" height="625" rx="4" class="ic"/>
+<text x="510" y="545" class="ref" text-anchor="middle">U1</text>
+<text x="510" y="567" class="small" text-anchor="middle">ESP32-WROOM-32</text>
+<text x="510" y="586" class="tiny" text-anchor="middle">(stock JUWEI17 v1)</text>
+<text x="510" y="604" class="tiny" text-anchor="middle">antenna at top</text>
+<path d="M300 330 L330 330" class="pin"/>
+<text x="338" y="335" class="pn">GND</text>
+<text x="315" y="325" class="num" text-anchor="middle">1</text>
+<path d="M300 330 L280 330" class="pin"/>
+<path d="M280 330 V342 M266 342 H294 M271 348 H289 M276 354 H284" class="gnd"/>
+<text x="262" y="334" class="tiny green" text-anchor="end">+ black wire → U4 VSS</text>
+<path d="M300 372 L330 372" class="pin"/>
+<text x="338" y="377" class="pn">3V3</text>
+<text x="315" y="367" class="num" text-anchor="middle">2</text>
+<polygon points="300,372 291,361 244,361 244,383 291,383" class="flag"/>
+<text x="285" y="376.5" class="ft" text-anchor="end">+3V3</text>
+<text x="236" y="376" class="tiny green" text-anchor="end">+ red wire → U4 VDD</text>
+<path d="M300 414 L330 414" class="pin"/>
+<text x="338" y="419" class="pn">EN</text>
+<text x="315" y="409" class="num" text-anchor="middle">3</text>
+<polygon points="300,414 291,403 44,403 44,425 291,425" class="flagi"/>
+<text x="285" y="418.5" class="ft" text-anchor="end">EN/RST (stock reset/auto-boot)</text>
+<path d="M300 456 L330 456" class="pin"/>
+<text x="338" y="461" class="pn">IO36/VP</text>
+<text x="315" y="451" class="num" text-anchor="middle">4</text>
+<polygon points="300,456 291,445 206,445 206,467 291,467" class="flag"/>
+<text x="285" y="460.5" class="ft" text-anchor="end">PEC_SENSE</text>
+<path d="M300 498 L330 498" class="pin"/>
+<text x="338" y="503" class="pn">IO39/VN</text>
+<text x="315" y="493" class="num" text-anchor="middle">5</text>
+<polygon points="300,498 291,487 167,487 167,509 291,509" class="flag"/>
+<text x="285" y="502.5" class="ft" text-anchor="end">AUX7 PPS/LIMIT</text>
+<path d="M300 540 L330 540" class="pin"/>
+<text x="338" y="545" class="pn">IO34</text>
+<text x="315" y="535" class="num" text-anchor="middle">6</text>
+<polygon points="300,540 291,529 213,529 213,551 291,551" class="flag"/>
+<text x="285" y="544.5" class="ft" text-anchor="end">ST4_RA_W</text>
+<path d="M300 582 L330 582" class="pin"/>
+<text x="338" y="587" class="pn">IO35</text>
+<text x="315" y="577" class="num" text-anchor="middle">7</text>
+<polygon points="300,582 291,571 213,571 213,593 291,593" class="flag"/>
+<text x="285" y="586.5" class="ft" text-anchor="end">ST4_RA_E</text>
+<path d="M300 624 L330 624" class="pin"/>
+<text x="338" y="629" class="pn">IO32</text>
+<text x="315" y="619" class="num" text-anchor="middle">8</text>
+<polygon points="300,624 291,613 206,613 206,635 291,635" class="flag"/>
+<text x="285" y="628.5" class="ft" text-anchor="end">ST4_DEC_S</text>
+<path d="M300 666 L330 666" class="pin"/>
+<text x="338" y="671" class="pn">IO33</text>
+<text x="315" y="661" class="num" text-anchor="middle">9</text>
+<polygon points="300,666 291,655 206,655 206,677 291,677" class="flag"/>
+<text x="285" y="670.5" class="ft" text-anchor="end">ST4_DEC_N</text>
+<path d="M300 708 L330 708" class="pin"/>
+<text x="338" y="713" class="pn">IO25</text>
+<text x="315" y="703" class="num" text-anchor="middle">10</text>
+<polygon points="300,708 291,697 152,697 152,719 291,719" class="flag"/>
+<text x="285" y="712.5" class="ft" text-anchor="end">AUX8 LED/BUZ/1-W</text>
+<path d="M300 750 L330 750" class="pin"/>
+<text x="338" y="755" class="pn">IO26</text>
+<text x="315" y="745" class="num" text-anchor="middle">11</text>
+<polygon points="300,750 291,739 167,739 167,761 291,761" class="flag"/>
+<text x="285" y="754.5" class="ft" text-anchor="end">DEC_DIR (IO26)</text>
+<path d="M300 792 L330 792" class="pin"/>
+<text x="338" y="797" class="pn">IO27</text>
+<text x="315" y="787" class="num" text-anchor="middle">12</text>
+<polygon points="300,792 291,781 159,781 159,803 291,803" class="flag"/>
+<text x="285" y="796.5" class="ft" text-anchor="end">DEC_STEP (IO27)</text>
+<path d="M300 834 L330 834" class="pin"/>
+<text x="338" y="839" class="pn">IO14</text>
+<text x="315" y="829" class="num" text-anchor="middle">13</text>
+<text x="300" y="841" class="tiny warn" text-anchor="middle">?</text>
+<path d="M300 876 L330 876" class="pin"/>
+<text x="338" y="881" class="pn">IO12</text>
+<text x="315" y="871" class="num" text-anchor="middle">14</text>
+<polygon points="300,876 291,865 152,865 152,887 291,887" class="flag"/>
+<text x="285" y="880.5" class="ft" text-anchor="end">EN_SHARED (IO12)</text>
+<path d="M690 330 L720 330" class="pin"/>
+<text x="682" y="335" class="pn" text-anchor="end">GND</text>
+<text x="705" y="325" class="num" text-anchor="middle">38</text>
+<path d="M720 330 L745 330" class="pin"/>
+<path d="M745 330 V342 M731 342 H759 M736 348 H754 M741 354 H749" class="gnd"/>
+<path d="M690 372 L720 372" class="pin"/>
+<text x="682" y="377" class="pn" text-anchor="end">IO23</text>
+<text x="705" y="367" class="num" text-anchor="middle">37</text>
+<path d="M690 414 L720 414" class="pin"/>
+<text x="682" y="419" class="pn" text-anchor="end">IO22</text>
+<text x="705" y="409" class="num" text-anchor="middle">36</text>
+<polygon points="720,414 729,403 891,403 891,425 729,425" class="flagm"/>
+<text x="735" y="418.5" class="ft">I2C_SCL? (FRAM+RTC)</text>
+<path d="M690 456 L720 456" class="pin"/>
+<text x="682" y="461" class="pn" text-anchor="end">TXD0</text>
+<text x="705" y="451" class="num" text-anchor="middle">35</text>
+<polygon points="720,456 729,445 876,445 876,467 729,467" class="flag"/>
+<text x="735" y="460.5" class="ft">U0TXD → SW1/CH340</text>
+<path d="M690 498 L720 498" class="pin"/>
+<text x="682" y="503" class="pn" text-anchor="end">RXD0</text>
+<text x="705" y="493" class="num" text-anchor="middle">34</text>
+<polygon points="720,498 729,487 876,487 876,509 729,509" class="flag"/>
+<text x="735" y="502.5" class="ft">U0RXD ← SW1/CH340</text>
+<path d="M690 540 L720 540" class="pin"/>
+<text x="682" y="545" class="pn" text-anchor="end">IO21</text>
+<text x="705" y="535" class="num" text-anchor="middle">33</text>
+<polygon points="720,540 729,529 891,529 891,551 729,551" class="flagm"/>
+<text x="735" y="544.5" class="ft">I2C_SDA? (FRAM+RTC)</text>
+<path d="M690 582 L720 582" class="pin"/>
+<text x="682" y="587" class="pn" text-anchor="end">NC</text>
+<text x="705" y="577" class="num" text-anchor="middle">32</text>
+<path d="M714 576 L726 588 M714 588 L726 576" class="ncx"/>
+<path d="M690 624 L720 624" class="pin"/>
+<text x="682" y="629" class="pn" text-anchor="end">IO19</text>
+<text x="705" y="619" class="num" text-anchor="middle">31</text>
+<polygon points="720,624 729,613 876,613 876,635 729,635" class="flag"/>
+<text x="735" y="628.5" class="ft">AX4_STEP (unused)</text>
+<path d="M690 666 L720 666" class="pin"/>
+<text x="682" y="671" class="pn" text-anchor="end">IO18</text>
+<text x="705" y="661" class="num" text-anchor="middle">30</text>
+<polygon points="720,666 729,655 853,655 853,677 729,677" class="flag"/>
+<text x="735" y="670.5" class="ft">RA_STEP (IO18)</text>
+<path d="M690 708 L720 708" class="pin"/>
+<text x="682" y="713" class="pn" text-anchor="end">IO5</text>
+<text x="705" y="703" class="num" text-anchor="middle">29</text>
+<path d="M690 750 L720 750" class="pin"/>
+<text x="682" y="755" class="pn" text-anchor="end">IO17</text>
+<text x="705" y="745" class="num" text-anchor="middle">28</text>
+<polygon points="720,750 729,739 853,739 853,761 729,761" class="flag"/>
+<text x="735" y="754.5" class="ft">TXD2 → ESP-12F</text>
+<path d="M690 792 L720 792" class="pin"/>
+<text x="682" y="797" class="pn" text-anchor="end">IO16</text>
+<text x="705" y="787" class="num" text-anchor="middle">27</text>
+<polygon points="720,792 729,781 853,781 853,803 729,803" class="flag"/>
+<text x="735" y="796.5" class="ft">RXD2 ← ESP-12F</text>
+<path d="M690 834 L720 834" class="pin"/>
+<text x="682" y="839" class="pn" text-anchor="end">IO4</text>
+<text x="705" y="829" class="num" text-anchor="middle">26</text>
+<polygon points="720,834 729,823 868,823 868,845 729,845" class="flag"/>
+<text x="735" y="838.5" class="ft">AUX2 ADDON_RESET</text>
+<path d="M690 876 L720 876" class="pin"/>
+<text x="682" y="881" class="pn" text-anchor="end">IO0</text>
+<text x="705" y="871" class="num" text-anchor="middle">25</text>
+<polygon points="720,876 729,865 891,865 891,887 729,887" class="flag"/>
+<text x="735" y="880.5" class="ft">RA_DIR (IO0) / BOOT</text>
+<path d="M360 915 L360 945" class="pin"/>
+<text x="360" y="907" class="pn" text-anchor="middle">GND</text>
+<text x="365" y="935" class="num">15</text>
+<path d="M360 945 V957 M346 957 H374 M351 963 H369 M356 969 H364" class="gnd"/>
+<path d="M394 915 L394 945" class="pin"/>
+<text x="394" y="907" class="pn" text-anchor="middle">IO13</text>
+<text x="399" y="935" class="num">16</text>
+<text x="394" y="952" class="tiny warn" text-anchor="middle">?</text>
+<path d="M428 915 L428 945" class="pin"/>
+<text x="428" y="907" class="pn" text-anchor="middle">SD2</text>
+<text x="433" y="935" class="num">17</text>
+<path d="M422 939 L434 951 M422 951 L434 939" class="ncx"/>
+<path d="M462 915 L462 945" class="pin"/>
+<text x="462" y="907" class="pn" text-anchor="middle">SD3</text>
+<text x="467" y="935" class="num">18</text>
+<path d="M456 939 L468 951 M456 951 L468 939" class="ncx"/>
+<path d="M496 915 L496 945" class="pin"/>
+<text x="496" y="907" class="pn" text-anchor="middle">CMD</text>
+<text x="501" y="935" class="num">19</text>
+<path d="M490 939 L502 951 M490 951 L502 939" class="ncx"/>
+<path d="M530 915 L530 945" class="pin"/>
+<text x="530" y="907" class="pn" text-anchor="middle">CLK</text>
+<text x="535" y="935" class="num">20</text>
+<path d="M524 939 L536 951 M524 951 L536 939" class="ncx"/>
+<path d="M564 915 L564 945" class="pin"/>
+<text x="564" y="907" class="pn" text-anchor="middle">SD0</text>
+<text x="569" y="935" class="num">21</text>
+<path d="M558 939 L570 951 M558 951 L570 939" class="ncx"/>
+<path d="M598 915 L598 945" class="pin"/>
+<text x="598" y="907" class="pn" text-anchor="middle">SD1</text>
+<text x="603" y="935" class="num">22</text>
+<path d="M592 939 L604 951 M592 951 L604 939" class="ncx"/>
+<path d="M632 915 L632 945" class="pin"/>
+<text x="632" y="907" class="pn" text-anchor="middle">IO15</text>
+<text x="637" y="935" class="num">23</text>
+<path d="M666 915 L666 945" class="pin"/>
+<text x="666" y="907" class="pn" text-anchor="middle">IO2</text>
+<text x="671" y="935" class="num">24</text>
+<text x="380" y="998" class="tiny warn">16 = IO13 (socket trace ?)</text>
+<text x="380" y="1014" class="tiny">17–22 = SPI flash</text>
+<text x="636" y="955" class="tiny" transform="rotate(90 636 955)">AX3/4_DIR (n/u)</text>
+<text x="670" y="955" class="tiny" transform="rotate(90 670 955)">AX3_STEP (n/u)</text>
+<path d="M720 372 L1100 372" class="mod"/>
+<circle cx="1000" cy="372" r="5.5" class="dotm"/>
+<text x="728" y="362" class="tiny green">IO23 = SERIAL_TMC RX (Serial1)</text>
+<path d="M1000 372 V510.0 l9 5 l-18 10 l18 10 l-18 10 l18 10 l-18 10 l9 5 V708" class="mod"/>
+<text x="1013" y="512" class="tiny green b">R_UART</text>
+<text x="1013" y="528" class="tiny green">≈1 kΩ ?</text>
+<text x="1013" y="544" class="tiny green">green</text>
+<text x="1013" y="560" class="tiny green">heat-shrink</text>
+<path d="M720 708 L1000 708" class="mod"/>
+<text x="728" y="698" class="tiny green">IO5 = SERIAL_TMC TX (Serial1)</text>
+<path d="M1100 372 L1100 1050 L1330 1050" class="mod"/>
+<circle cx="1100" cy="460" r="5.5" class="dotm"/>
+<path d="M1100 460 L1330 460" class="mod"/>
+<text x="1088" y="1000" class="tiny green" transform="rotate(-90 1088 1000)">single-wire UART bus 115200 8N1 → J1-4 PDN_UART of both drivers</text>
+<rect x="1360" y="300" width="600" height="360" rx="4" class="modic"/>
+<text x="1360" y="288" class="ref">U3 — BTT TMC2209 V1.3 — left socket · expected DEC / address 1</text>
+<rect x="1530" y="318" width="260" height="318" rx="3" class="chip"/>
+<text x="1660" y="480" class="b" text-anchor="middle">TMC2209</text>
+<text x="1660" y="498" class="tiny" text-anchor="middle">(on module)</text>
+<path d="M1330 340 L1360 340" class="pin"/>
+<text x="1368" y="345" class="pn">EN</text>
+<path d="M1960 340 L1990 340" class="pin"/>
+<text x="1952" y="345" class="pn" text-anchor="end">VM</text>
+<text x="1538" y="345" class="tiny">ENN</text>
+<path d="M1410 340 L1530 340" class="int"/>
+<text x="1782" y="345" class="tiny" text-anchor="end">VS</text>
+<path d="M1790 340 L1915 340" class="int"/>
+<path d="M1330 380 L1360 380" class="pin"/>
+<text x="1368" y="385" class="pn">MS1</text>
+<path d="M1960 380 L1990 380" class="pin"/>
+<text x="1952" y="385" class="pn" text-anchor="end">GND</text>
+<text x="1538" y="385" class="tiny">MS1_AD0</text>
+<path d="M1410 380 L1530 380" class="int"/>
+<text x="1782" y="385" class="tiny" text-anchor="end">GND</text>
+<path d="M1790 380 L1915 380" class="int"/>
+<path d="M1330 420 L1360 420" class="pin"/>
+<text x="1368" y="425" class="pn">MS2</text>
+<path d="M1960 420 L1990 420" class="pin"/>
+<text x="1952" y="425" class="pn" text-anchor="end">A2</text>
+<text x="1538" y="425" class="tiny">MS2_AD1</text>
+<path d="M1410 420 L1530 420" class="int"/>
+<text x="1782" y="425" class="tiny" text-anchor="end">OA2</text>
+<path d="M1790 420 L1915 420" class="int"/>
+<path d="M1330 460 L1360 460" class="pin"/>
+<text x="1368" y="465" class="pn">J1-4</text>
+<path d="M1960 460 L1990 460" class="pin"/>
+<text x="1952" y="465" class="pn" text-anchor="end">A1</text>
+<text x="1538" y="465" class="tiny">PDN_UART</text>
+<path d="M1410 460 L1530 460" class="int"/>
+<text x="1782" y="465" class="tiny" text-anchor="end">OA1</text>
+<path d="M1790 460 L1915 460" class="int"/>
+<path d="M1330 500 L1360 500" class="pin"/>
+<text x="1368" y="505" class="pn">J1-5 (alt. UART)</text>
+<path d="M1960 500 L1990 500" class="pin"/>
+<text x="1952" y="505" class="pn" text-anchor="end">B1</text>
+<text x="1782" y="505" class="tiny" text-anchor="end">OB1</text>
+<path d="M1790 500 L1915 500" class="int"/>
+<path d="M1330 540 L1360 540" class="pin"/>
+<text x="1368" y="545" class="pn">CLK</text>
+<path d="M1960 540 L1990 540" class="pin"/>
+<text x="1952" y="545" class="pn" text-anchor="end">B2</text>
+<text x="1538" y="545" class="tiny">CLK</text>
+<path d="M1410 540 L1530 540" class="int"/>
+<text x="1782" y="545" class="tiny" text-anchor="end">OB2</text>
+<path d="M1790 540 L1915 540" class="int"/>
+<path d="M1330 580 L1360 580" class="pin"/>
+<text x="1368" y="585" class="pn">STEP</text>
+<path d="M1960 580 L1990 580" class="pin"/>
+<text x="1952" y="585" class="pn" text-anchor="end">VDD</text>
+<text x="1538" y="585" class="tiny">STEP</text>
+<path d="M1410 580 L1530 580" class="int"/>
+<text x="1782" y="585" class="tiny" text-anchor="end">VCCIO</text>
+<path d="M1790 580 L1915 580" class="int"/>
+<path d="M1330 620 L1360 620" class="pin"/>
+<text x="1368" y="625" class="pn">DIR</text>
+<path d="M1960 620 L1990 620" class="pin"/>
+<text x="1952" y="625" class="pn" text-anchor="end">GND</text>
+<text x="1538" y="625" class="tiny">DIR</text>
+<path d="M1410 620 L1530 620" class="int"/>
+<text x="1782" y="625" class="tiny" text-anchor="end">GND</text>
+<path d="M1790 620 L1915 620" class="int"/>
+<text x="1375" y="653" class="tiny">VDD is the logic supply, separate from VM.</text>
+<path d="M1260 340 L1330 340" class="stock"/>
+<polygon points="1260,340 1251,329 1112,329 1112,351 1251,351" class="flag"/>
+<text x="1245" y="344.5" class="ft" text-anchor="end">EN_SHARED (IO12)</text>
+<text x="1324" y="397" class="tiny warn" text-anchor="middle">?</text>
+<text x="1324" y="426" class="tiny warn" text-anchor="middle">?</text>
+<text x="1324" y="506" class="tiny warn" text-anchor="middle">?</text>
+<text x="1324" y="546" class="tiny warn" text-anchor="middle">?</text>
+<path d="M1260 580 L1330 580" class="stock"/>
+<polygon points="1260,580 1251,569 1119,569 1119,591 1251,591" class="flag"/>
+<text x="1245" y="584.5" class="ft" text-anchor="end">DEC_STEP (IO27)</text>
+<path d="M1260 620 L1330 620" class="stock"/>
+<polygon points="1260,620 1251,609 1127,609 1127,631 1251,631" class="flag"/>
+<text x="1245" y="624.5" class="ft" text-anchor="end">DEC_DIR (IO26)</text>
+<polygon points="1990,340 1999,329 2061,329 2061,351 1999,351" class="flag"/>
+<text x="2005" y="344.5" class="ft">VM_12V</text>
+<path d="M1990 380 L2030 380" class="pin"/>
+<path d="M2030 380 V392 M2016 392 H2044 M2021 398 H2039 M2026 404 H2034" class="gnd"/>
+<path d="M1990 620 L2030 620" class="pin"/>
+<path d="M2030 620 V632 M2016 632 H2044 M2021 638 H2039 M2026 644 H2034" class="gnd"/>
+<path d="M1990 420 L2170 420" class="stock"/>
+<path d="M1990 460 L2170 460" class="stock"/>
+<path d="M1990 500 L2170 500" class="stock"/>
+<path d="M1990 540 L2170 540" class="stock"/>
+<rect x="2170" y="400" width="40" height="160" rx="2" class="conn"/>
+<text x="2190" y="425" class="tiny" text-anchor="middle">1</text>
+<text x="2190" y="465" class="tiny" text-anchor="middle">2</text>
+<text x="2190" y="505" class="tiny" text-anchor="middle">3</text>
+<text x="2190" y="545" class="tiny" text-anchor="middle">4</text>
+<path d="M2210 420 H2290 V425 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 V460 H2210" class="stock"/>
+<path d="M2210 500 H2290 V505 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 V540 H2210" class="stock"/>
+<text x="2300" y="442" class="tiny">coil A</text>
+<text x="2300" y="522" class="tiny">coil B</text>
+<text x="2170" y="392" class="tiny">Motor connector (order to check)</text>
+<text x="2300" y="582" class="tiny b">M2 DEC</text>
+<text x="2300" y="598" class="tiny">Moons</text>
+<text x="2300" y="614" class="tiny">MS17HA2P4150</text>
+<text x="2300" y="630" class="tiny">400 st, 0.9°</text>
+<path d="M1990 580 L2080 580" class="stock"/>
+<circle cx="2080" cy="580" r="5.5" class="dot"/>
+<polygon points="2080,580 2089,569 2182,569 2182,591 2089,591" class="flag"/>
+<text x="2095" y="584.5" class="ft">VIO (3V3?)</text>
+<path d="M2080 580 L2080 660 L2420 660 L2420 264 L1300 264 L1300 333 A7 7 0 0 0 1300 347 L1300 380 L1330 380" class="mod"/>
+
+
+<text x="1294" y="300" class="tiny green b" text-anchor="end">MS1→VDD strap</text>
+
+
+<rect x="1360" y="890" width="600" height="360" rx="4" class="modic"/>
+<text x="1360" y="878" class="ref">U2 — BTT TMC2209 V1.3 — right socket · expected RA / address 0</text>
+<rect x="1530" y="908" width="260" height="318" rx="3" class="chip"/>
+<text x="1660" y="1070" class="b" text-anchor="middle">TMC2209</text>
+<text x="1660" y="1088" class="tiny" text-anchor="middle">(on module)</text>
+<path d="M1330 930 L1360 930" class="pin"/>
+<text x="1368" y="935" class="pn">EN</text>
+<path d="M1960 930 L1990 930" class="pin"/>
+<text x="1952" y="935" class="pn" text-anchor="end">VM</text>
+<text x="1538" y="935" class="tiny">ENN</text>
+<path d="M1410 930 L1530 930" class="int"/>
+<text x="1782" y="935" class="tiny" text-anchor="end">VS</text>
+<path d="M1790 930 L1915 930" class="int"/>
+<path d="M1330 970 L1360 970" class="pin"/>
+<text x="1368" y="975" class="pn">MS1</text>
+<path d="M1960 970 L1990 970" class="pin"/>
+<text x="1952" y="975" class="pn" text-anchor="end">GND</text>
+<text x="1538" y="975" class="tiny">MS1_AD0</text>
+<path d="M1410 970 L1530 970" class="int"/>
+<text x="1782" y="975" class="tiny" text-anchor="end">GND</text>
+<path d="M1790 970 L1915 970" class="int"/>
+<path d="M1330 1010 L1360 1010" class="pin"/>
+<text x="1368" y="1015" class="pn">MS2</text>
+<path d="M1960 1010 L1990 1010" class="pin"/>
+<text x="1952" y="1015" class="pn" text-anchor="end">A2</text>
+<text x="1538" y="1015" class="tiny">MS2_AD1</text>
+<path d="M1410 1010 L1530 1010" class="int"/>
+<text x="1782" y="1015" class="tiny" text-anchor="end">OA2</text>
+<path d="M1790 1010 L1915 1010" class="int"/>
+<path d="M1330 1050 L1360 1050" class="pin"/>
+<text x="1368" y="1055" class="pn">J1-4</text>
+<path d="M1960 1050 L1990 1050" class="pin"/>
+<text x="1952" y="1055" class="pn" text-anchor="end">A1</text>
+<text x="1538" y="1055" class="tiny">PDN_UART</text>
+<path d="M1410 1050 L1530 1050" class="int"/>
+<text x="1782" y="1055" class="tiny" text-anchor="end">OA1</text>
+<path d="M1790 1050 L1915 1050" class="int"/>
+<path d="M1330 1090 L1360 1090" class="pin"/>
+<text x="1368" y="1095" class="pn">J1-5 (alt. UART)</text>
+<path d="M1960 1090 L1990 1090" class="pin"/>
+<text x="1952" y="1095" class="pn" text-anchor="end">B1</text>
+<text x="1782" y="1095" class="tiny" text-anchor="end">OB1</text>
+<path d="M1790 1090 L1915 1090" class="int"/>
+<path d="M1330 1130 L1360 1130" class="pin"/>
+<text x="1368" y="1135" class="pn">CLK</text>
+<path d="M1960 1130 L1990 1130" class="pin"/>
+<text x="1952" y="1135" class="pn" text-anchor="end">B2</text>
+<text x="1538" y="1135" class="tiny">CLK</text>
+<path d="M1410 1130 L1530 1130" class="int"/>
+<text x="1782" y="1135" class="tiny" text-anchor="end">OB2</text>
+<path d="M1790 1130 L1915 1130" class="int"/>
+<path d="M1330 1170 L1360 1170" class="pin"/>
+<text x="1368" y="1175" class="pn">STEP</text>
+<path d="M1960 1170 L1990 1170" class="pin"/>
+<text x="1952" y="1175" class="pn" text-anchor="end">VDD</text>
+<text x="1538" y="1175" class="tiny">STEP</text>
+<path d="M1410 1170 L1530 1170" class="int"/>
+<text x="1782" y="1175" class="tiny" text-anchor="end">VCCIO</text>
+<path d="M1790 1170 L1915 1170" class="int"/>
+<path d="M1330 1210 L1360 1210" class="pin"/>
+<text x="1368" y="1215" class="pn">DIR</text>
+<path d="M1960 1210 L1990 1210" class="pin"/>
+<text x="1952" y="1215" class="pn" text-anchor="end">GND</text>
+<text x="1538" y="1215" class="tiny">DIR</text>
+<path d="M1410 1210 L1530 1210" class="int"/>
+<text x="1782" y="1215" class="tiny" text-anchor="end">GND</text>
+<path d="M1790 1210 L1915 1210" class="int"/>
+<text x="1375" y="1243" class="tiny">VDD is the logic supply, separate from VM.</text>
+<path d="M1260 930 L1330 930" class="stock"/>
+<polygon points="1260,930 1251,919 1112,919 1112,941 1251,941" class="flag"/>
+<text x="1245" y="934.5" class="ft" text-anchor="end">EN_SHARED (IO12)</text>
+<text x="1324" y="1016" class="tiny warn" text-anchor="middle">?</text>
+<text x="1324" y="1096" class="tiny warn" text-anchor="middle">?</text>
+<text x="1324" y="1136" class="tiny warn" text-anchor="middle">?</text>
+<path d="M1260 1170 L1330 1170" class="stock"/>
+<polygon points="1260,1170 1251,1159 1127,1159 1127,1181 1251,1181" class="flag"/>
+<text x="1245" y="1174.5" class="ft" text-anchor="end">RA_STEP (IO18)</text>
+<path d="M1260 1210 L1330 1210" class="stock"/>
+<polygon points="1260,1210 1251,1199 1089,1199 1089,1221 1251,1221" class="flag"/>
+<text x="1245" y="1214.5" class="ft" text-anchor="end">RA_DIR (IO0) / BOOT</text>
+<text x="1324" y="976" class="tiny warn" text-anchor="middle">?</text>
+<polygon points="1990,930 1999,919 2061,919 2061,941 1999,941" class="flag"/>
+<text x="2005" y="934.5" class="ft">VM_12V</text>
+<path d="M1990 970 L2030 970" class="pin"/>
+<path d="M2030 970 V982 M2016 982 H2044 M2021 988 H2039 M2026 994 H2034" class="gnd"/>
+<path d="M1990 1210 L2030 1210" class="pin"/>
+<path d="M2030 1210 V1222 M2016 1222 H2044 M2021 1228 H2039 M2026 1234 H2034" class="gnd"/>
+<path d="M1990 1010 L2170 1010" class="stock"/>
+<path d="M1990 1050 L2170 1050" class="stock"/>
+<path d="M1990 1090 L2170 1090" class="stock"/>
+<path d="M1990 1130 L2170 1130" class="stock"/>
+<rect x="2170" y="990" width="40" height="160" rx="2" class="conn"/>
+<text x="2190" y="1015" class="tiny" text-anchor="middle">1</text>
+<text x="2190" y="1055" class="tiny" text-anchor="middle">2</text>
+<text x="2190" y="1095" class="tiny" text-anchor="middle">3</text>
+<text x="2190" y="1135" class="tiny" text-anchor="middle">4</text>
+<path d="M2210 1010 H2290 V1015 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 V1050 H2210" class="stock"/>
+<path d="M2210 1090 H2290 V1095 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 a6 5 0 0 1 0 10 V1130 H2210" class="stock"/>
+<text x="2300" y="1032" class="tiny">coil A</text>
+<text x="2300" y="1112" class="tiny">coil B</text>
+<text x="2170" y="982" class="tiny">Motor connector (order to check)</text>
+<text x="2300" y="1172" class="tiny b">M1 RA</text>
+<text x="2300" y="1188" class="tiny">Moons</text>
+<text x="2300" y="1204" class="tiny">MS17HA2P4150-M</text>
+<text x="2300" y="1220" class="tiny">400 st, + 12 V brake</text>
+<polygon points="1990,1170 1999,1159 2092,1159 2092,1181 1999,1181" class="flag"/>
+<text x="2005" y="1174.5" class="ft">VIO (3V3?)</text>
+<rect x="40" y="1070" width="860" height="100" rx="6" class="note"/>
+<text x="56" y="1096" class="small b">OnStepX address inputs (MS1, MS2)</text>
+<text x="56" y="1122" class="small">RA / 0: LOW, LOW · DEC / 1: HIGH, LOW</text>
+<text x="56" y="1148" class="small warn">Confirm MS1 isolation and 3.3 V driver logic before use.</text>
+<g transform="translate(0 -90)">
+<rect x="20" y="1420" width="2420" height="485" rx="8" class="panel"/>
+<text x="40" y="1452" class="h2">B. Driver wiring — top view, not to scale</text>
+<rect x="150" y="1530" width="480" height="220" rx="6" class="modpcb"/>
+<rect x="200" y="1595" width="380" height="95" rx="3" class="heat"/>
+<path d="M220 1600 L220 1685" class="int"/>
+<path d="M260 1600 L260 1685" class="int"/>
+<path d="M300 1600 L300 1685" class="int"/>
+<path d="M340 1600 L340 1685" class="int"/>
+<path d="M380 1600 L380 1685" class="int"/>
+<path d="M420 1600 L420 1685" class="int"/>
+<path d="M460 1600 L460 1685" class="int"/>
+<path d="M500 1600 L500 1685" class="int"/>
+<path d="M540 1600 L540 1685" class="int"/>
+<text x="390" y="1676" class="tiny" text-anchor="middle">heatsink</text>
+<circle cx="180" cy="1560" r="7" class="padc"/>
+<circle cx="180" cy="1720" r="7" class="padc"/>
+<text x="180" y="1584" class="tiny" text-anchor="middle">VM</text>
+<text x="180" y="1708" class="tiny" text-anchor="middle">EN</text>
+<circle cx="240" cy="1560" r="7" class="padc"/>
+<circle cx="240" cy="1720" r="7" class="padc"/>
+<text x="240" y="1584" class="tiny" text-anchor="middle">GND</text>
+<text x="240" y="1708" class="tiny" text-anchor="middle">MS1</text>
+<circle cx="300" cy="1560" r="7" class="padc"/>
+<circle cx="300" cy="1720" r="7" class="padc"/>
+<text x="300" y="1584" class="tiny" text-anchor="middle">A2</text>
+<text x="300" y="1708" class="tiny" text-anchor="middle">MS2</text>
+<circle cx="360" cy="1560" r="7" class="padc"/>
+<circle cx="360" cy="1720" r="7" class="padc"/>
+<text x="360" y="1584" class="tiny" text-anchor="middle">A1</text>
+<text x="360" y="1708" class="tiny" text-anchor="middle">RX</text>
+<circle cx="420" cy="1560" r="7" class="padc"/>
+<circle cx="420" cy="1720" r="7" class="padc"/>
+<text x="420" y="1584" class="tiny" text-anchor="middle">B1</text>
+<text x="420" y="1708" class="tiny" text-anchor="middle">TX</text>
+<circle cx="480" cy="1560" r="7" class="padc"/>
+<circle cx="480" cy="1720" r="7" class="padc"/>
+<text x="480" y="1584" class="tiny" text-anchor="middle">B2</text>
+<text x="480" y="1708" class="tiny" text-anchor="middle">CLK</text>
+<circle cx="540" cy="1560" r="7" class="padc"/>
+<circle cx="540" cy="1720" r="7" class="padc"/>
+<text x="540" y="1584" class="tiny" text-anchor="middle">VDD</text>
+<text x="540" y="1708" class="tiny" text-anchor="middle">STEP</text>
+<circle cx="600" cy="1560" r="7" class="padc"/>
+<circle cx="600" cy="1720" r="7" class="padc"/>
+<text x="600" y="1584" class="tiny" text-anchor="middle">GND</text>
+<text x="600" y="1708" class="tiny" text-anchor="middle">DIR</text>
+<text x="150" y="1500" class="ref">U3 — left module</text>
+<text x="150" y="1518" class="tiny">BTT TMC2209 V1.3, header pins viewed from above</text>
+<rect x="1010" y="1530" width="480" height="220" rx="6" class="modpcb"/>
+<rect x="1060" y="1595" width="380" height="95" rx="3" class="heat"/>
+<path d="M1080 1600 L1080 1685" class="int"/>
+<path d="M1120 1600 L1120 1685" class="int"/>
+<path d="M1160 1600 L1160 1685" class="int"/>
+<path d="M1200 1600 L1200 1685" class="int"/>
+<path d="M1240 1600 L1240 1685" class="int"/>
+<path d="M1280 1600 L1280 1685" class="int"/>
+<path d="M1320 1600 L1320 1685" class="int"/>
+<path d="M1360 1600 L1360 1685" class="int"/>
+<path d="M1400 1600 L1400 1685" class="int"/>
+<text x="1250" y="1676" class="tiny" text-anchor="middle">heatsink</text>
+<circle cx="1040" cy="1560" r="7" class="padc"/>
+<circle cx="1040" cy="1720" r="7" class="padc"/>
+<text x="1040" y="1584" class="tiny" text-anchor="middle">VM</text>
+<text x="1040" y="1708" class="tiny" text-anchor="middle">EN</text>
+<circle cx="1100" cy="1560" r="7" class="padc"/>
+<circle cx="1100" cy="1720" r="7" class="padc"/>
+<text x="1100" y="1584" class="tiny" text-anchor="middle">GND</text>
+<text x="1100" y="1708" class="tiny" text-anchor="middle">MS1</text>
+<circle cx="1160" cy="1560" r="7" class="padc"/>
+<circle cx="1160" cy="1720" r="7" class="padc"/>
+<text x="1160" y="1584" class="tiny" text-anchor="middle">A2</text>
+<text x="1160" y="1708" class="tiny" text-anchor="middle">MS2</text>
+<circle cx="1220" cy="1560" r="7" class="padc"/>
+<circle cx="1220" cy="1720" r="7" class="padc"/>
+<text x="1220" y="1584" class="tiny" text-anchor="middle">A1</text>
+<text x="1220" y="1708" class="tiny" text-anchor="middle">RX</text>
+<circle cx="1280" cy="1560" r="7" class="padc"/>
+<circle cx="1280" cy="1720" r="7" class="padc"/>
+<text x="1280" y="1584" class="tiny" text-anchor="middle">B1</text>
+<text x="1280" y="1708" class="tiny" text-anchor="middle">TX</text>
+<circle cx="1340" cy="1560" r="7" class="padc"/>
+<circle cx="1340" cy="1720" r="7" class="padc"/>
+<text x="1340" y="1584" class="tiny" text-anchor="middle">B2</text>
+<text x="1340" y="1708" class="tiny" text-anchor="middle">CLK</text>
+<circle cx="1400" cy="1560" r="7" class="padc"/>
+<circle cx="1400" cy="1720" r="7" class="padc"/>
+<text x="1400" y="1584" class="tiny" text-anchor="middle">VDD</text>
+<text x="1400" y="1708" class="tiny" text-anchor="middle">STEP</text>
+<circle cx="1460" cy="1560" r="7" class="padc"/>
+<circle cx="1460" cy="1720" r="7" class="padc"/>
+<text x="1460" y="1584" class="tiny" text-anchor="middle">GND</text>
+<text x="1460" y="1708" class="tiny" text-anchor="middle">DIR</text>
+<text x="1010" y="1500" class="ref">U2 — right module</text>
+<text x="1010" y="1518" class="tiny">BTT TMC2209 V1.3, no strap</text>
+<rect x="1680" y="1470" width="280" height="320" rx="3" class="pcb"/>
+<rect x="1700" y="1530" width="240" height="240" rx="3" class="can"/>
+<path d="M1700 1478 L1720 1520" class="int"/>
+<path d="M1740 1478 L1760 1520" class="int"/>
+<path d="M1780 1478 L1800 1520" class="int"/>
+<path d="M1820 1478 L1840 1520" class="int"/>
+<path d="M1860 1478 L1880 1520" class="int"/>
+<path d="M1900 1478 L1920 1520" class="int"/>
+<text x="1820" y="1462" class="tiny b" text-anchor="middle">U1 ESP32-WROOM-32 (antenna up)</text>
+<rect x="1674" y="1496" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1516" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1536" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1556" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1576" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1596" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1616" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1636" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1656" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1676" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1696" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1716" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1736" width="12" height="8" rx="1" class="padc"/>
+<rect x="1674" y="1756" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1756" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1736" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1716" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1696" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1676" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1656" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1636" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1616" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1596" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1576" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1556" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1536" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1516" width="12" height="8" rx="1" class="padc"/>
+<rect x="1954" y="1496" width="12" height="8" rx="1" class="padc"/>
+<text x="1694" y="1504" class="tiny">1 GND</text>
+<text x="1694" y="1524" class="tiny">2 3V3</text>
+<text x="1946" y="1524" class="tiny" text-anchor="end">IO23 37</text>
+<text x="1946" y="1544" class="tiny" text-anchor="end">IO22 36</text>
+<text x="1946" y="1604" class="tiny" text-anchor="end">IO21 33</text>
+<text x="1946" y="1684" class="tiny" text-anchor="end">IO5 29</text>
+<path d="M240 1720 L194 1720 A14 14 0 0 1 166 1720 L140 1720 L140 1540 L540 1540 L540 1560" class="mod"/>
+
+<text x="378" y="1770" class="tiny green b">MS1 → VDD strap</text>
+<circle cx="800" cy="1846" r="26" class="ccap"/>
+<text x="800" y="1851" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">C4</text>
+<path d="M360 1720 V1850 H750 A50 50 0 0 1 850 1850 H2060 V1520 H1960" class="mod"/>
+<circle cx="1220" cy="1850" r="5.5" class="dotm"/>
+<path d="M1220 1720 L1220 1850" class="mod"/>
+<circle cx="2010" cy="1520" r="5.5" class="dotm"/>
+<path d="M2010 1520 V1680 H1960" class="mod"/>
+<rect x="1999" y="1548" width="22" height="110" rx="6" class="sleeve"/>
+<text x="2075" y="1560" class="tiny green b">Sleeved part (R_UART?)</text>
+<text x="2075" y="1840" class="tiny green b">Shared PDN_UART</text>
+<text x="40" y="1884" class="small">RX/TX are markings on the driver modules. Only the RX-marked pad (J1-4) is used for the shared line.</text>
+</g>
+<g transform="translate(0 -165)">
+<rect x="20" y="2000" width="2420" height="630" rx="8" class="panel"/>
+<text x="40" y="2032" class="h2">C. Piggy-back FRAM and DS3231 — oriented to match the wiring close-up</text>
+<rect x="640" y="2110" width="520" height="470" rx="4" class="modic"/>
+<rect x="650" y="2118" width="500" height="56" rx="3" class="chip"/>
+<text x="900" y="2150" class="tiny b" text-anchor="middle">PCB antenna (towards the drivers)</text>
+<rect x="672" y="2186" width="456" height="382" rx="4" class="can"/>
+<text x="900" y="2530" class="ref" text-anchor="middle">U1 ESP32-WROOM-32</text>
+<text x="900" y="2550" class="tiny" text-anchor="middle">Shield can · U4 package orientation inferred</text>
+<path d="M610 2200 L640 2200" class="pin"/>
+<text x="625" y="2196" class="num" text-anchor="middle">1</text>
+<path d="M610 2226 L640 2226" class="pin"/>
+<text x="625" y="2222" class="num" text-anchor="middle">2</text>
+<path d="M610 2252 L640 2252" class="int"/>
+<text x="625" y="2248" class="num" text-anchor="middle">3</text>
+<path d="M610 2278 L640 2278" class="int"/>
+<text x="625" y="2274" class="num" text-anchor="middle">4</text>
+<path d="M610 2304 L640 2304" class="int"/>
+<text x="625" y="2300" class="num" text-anchor="middle">5</text>
+<path d="M610 2330 L640 2330" class="int"/>
+<text x="625" y="2326" class="num" text-anchor="middle">6</text>
+<path d="M610 2356 L640 2356" class="int"/>
+<text x="625" y="2352" class="num" text-anchor="middle">7</text>
+<path d="M610 2382 L640 2382" class="int"/>
+<text x="625" y="2378" class="num" text-anchor="middle">8</text>
+<path d="M610 2408 L640 2408" class="int"/>
+<text x="625" y="2404" class="num" text-anchor="middle">9</text>
+<path d="M610 2434 L640 2434" class="int"/>
+<text x="625" y="2430" class="num" text-anchor="middle">10</text>
+<path d="M610 2460 L640 2460" class="int"/>
+<text x="625" y="2456" class="num" text-anchor="middle">11</text>
+<path d="M610 2486 L640 2486" class="int"/>
+<text x="625" y="2482" class="num" text-anchor="middle">12</text>
+<path d="M610 2512 L640 2512" class="int"/>
+<text x="625" y="2508" class="num" text-anchor="middle">13</text>
+<path d="M610 2538 L640 2538" class="int"/>
+<text x="625" y="2534" class="num" text-anchor="middle">14</text>
+<path d="M1160 2538 L1190 2538" class="int"/>
+<text x="1175" y="2534" class="num" text-anchor="middle">25</text>
+<path d="M1160 2512 L1190 2512" class="int"/>
+<text x="1175" y="2508" class="num" text-anchor="middle">26</text>
+<path d="M1160 2486 L1190 2486" class="int"/>
+<text x="1175" y="2482" class="num" text-anchor="middle">27</text>
+<path d="M1160 2460 L1190 2460" class="int"/>
+<text x="1175" y="2456" class="num" text-anchor="middle">28</text>
+<path d="M1160 2434 L1190 2434" class="int"/>
+<text x="1175" y="2430" class="num" text-anchor="middle">29</text>
+<path d="M1160 2408 L1190 2408" class="int"/>
+<text x="1175" y="2404" class="num" text-anchor="middle">30</text>
+<path d="M1160 2382 L1190 2382" class="int"/>
+<text x="1175" y="2378" class="num" text-anchor="middle">31</text>
+<path d="M1160 2356 L1190 2356" class="int"/>
+<text x="1175" y="2352" class="num" text-anchor="middle">32</text>
+<path d="M1160 2330 L1190 2330" class="pin"/>
+<text x="1175" y="2326" class="num" text-anchor="middle">33</text>
+<path d="M1160 2304 L1190 2304" class="int"/>
+<text x="1175" y="2300" class="num" text-anchor="middle">34</text>
+<path d="M1160 2278 L1190 2278" class="int"/>
+<text x="1175" y="2274" class="num" text-anchor="middle">35</text>
+<path d="M1160 2252 L1190 2252" class="pin"/>
+<text x="1175" y="2248" class="num" text-anchor="middle">36</text>
+<path d="M1160 2226 L1190 2226" class="int"/>
+<text x="1175" y="2222" class="num" text-anchor="middle">37</text>
+<path d="M1160 2200 L1190 2200" class="int"/>
+<text x="1175" y="2196" class="num" text-anchor="middle">38</text>
+<path d="M720 2580 L720 2600" class="int"/>
+<text x="728" y="2598" class="num">15</text>
+<path d="M760 2580 L760 2600" class="int"/>
+<text x="768" y="2598" class="num">16</text>
+<path d="M800 2580 L800 2600" class="int"/>
+<text x="808" y="2598" class="num">17</text>
+<path d="M840 2580 L840 2600" class="int"/>
+<text x="848" y="2598" class="num">18</text>
+<path d="M880 2580 L880 2600" class="int"/>
+<text x="888" y="2598" class="num">19</text>
+<path d="M920 2580 L920 2600" class="int"/>
+<text x="928" y="2598" class="num">20</text>
+<path d="M960 2580 L960 2600" class="int"/>
+<text x="968" y="2598" class="num">21</text>
+<path d="M1000 2580 L1000 2600" class="int"/>
+<text x="1008" y="2598" class="num">22</text>
+<path d="M1040 2580 L1040 2600" class="int"/>
+<text x="1048" y="2598" class="num">23</text>
+<path d="M1080 2580 L1080 2600" class="int"/>
+<text x="1088" y="2598" class="num">24</text>
+<text x="604" y="2205" class="pn" text-anchor="end">GND</text>
+<text x="604" y="2231" class="pn" text-anchor="end">+3V3</text>
+<text x="1196" y="2196" class="tiny" style="fill:#6b7685">GND</text>
+<text x="1196" y="2222" class="tiny" style="fill:#6b7685">IO23 (UART bus, see A)</text>
+<text x="1196" y="2246" class="pn b">IO22</text>
+<text x="1196" y="2324" class="pn b">IO21</text>
+<rect x="820" y="2230" width="160" height="130" rx="3" class="fram"/>
+<text x="900" y="2286" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">U4</text>
+<text x="900" y="2304" text-anchor="middle" style="fill:#fff;font-size:12px">MB85RC64</text>
+<text x="900" y="2320" text-anchor="middle" style="fill:#ddd;font-size:10px">I²C addr 0x50</text>
+<circle cx="832" cy="2242" r="3" style="fill:#fff"/>
+<path d="M800 2250 L820 2250" class="pin"/>
+<text x="810" y="2246" class="num" text-anchor="middle">1</text>
+<text x="826" y="2254" style="fill:#fff;font-size:10px">A0</text>
+<path d="M800 2280 L820 2280" class="pin"/>
+<text x="810" y="2276" class="num" text-anchor="middle">2</text>
+<text x="826" y="2284" style="fill:#fff;font-size:10px">A1</text>
+<path d="M800 2310 L820 2310" class="pin"/>
+<text x="810" y="2306" class="num" text-anchor="middle">3</text>
+<text x="826" y="2314" style="fill:#fff;font-size:10px">A2</text>
+<path d="M800 2340 L820 2340" class="pin"/>
+<text x="810" y="2336" class="num" text-anchor="middle">4</text>
+<text x="826" y="2344" style="fill:#fff;font-size:10px">VSS</text>
+<path d="M980 2250 L1000 2250" class="pin"/>
+<text x="990" y="2246" class="num" text-anchor="middle">8</text>
+<text x="974" y="2254" text-anchor="end" style="fill:#fff;font-size:10px">VDD</text>
+<path d="M980 2280 L1000 2280" class="pin"/>
+<text x="990" y="2276" class="num" text-anchor="middle">7</text>
+<text x="974" y="2284" text-anchor="end" style="fill:#fff;font-size:10px">WP</text>
+<path d="M980 2310 L1000 2310" class="pin"/>
+<text x="990" y="2306" class="num" text-anchor="middle">6</text>
+<text x="974" y="2314" text-anchor="end" style="fill:#fff;font-size:10px">SCL</text>
+<path d="M980 2340 L1000 2340" class="pin"/>
+<text x="990" y="2336" class="num" text-anchor="middle">5</text>
+<text x="974" y="2344" text-anchor="end" style="fill:#fff;font-size:10px">SDA</text>
+<path d="M800 2250 H790 M800 2280 H790 M800 2310 H790 M790 2250 V2340 H800" class="inf"/>
+<circle cx="790" cy="2280" r="4.5" class="doti"/>
+<circle cx="790" cy="2310" r="4.5" class="doti"/>
+<circle cx="790" cy="2340" r="5.5" class="doti"/>
+<path d="M1000 2280 H1017" class="inf"/>
+<path d="M1017 2270 V2290 M1022 2274 V2286 M1027 2278 V2282" class="inf" style="stroke-dasharray:none"/>
+<ellipse cx="900" cy="2433" rx="24" ry="17" class="capy"/>
+<text x="868" y="2437" class="tiny warn" text-anchor="end">Yellow part (unidentified)</text>
+<path d="M800 2340 H740 V2200 H640" class="wblk"/>
+<path d="M1000 2250 H1040 V2303 A7 7 0 0 1 1040 2317 V2333 A7 7 0 0 1 1040 2347 V2490 H690 V2226 H640" class="wred"/>
+<path d="M1000 2310 H1080 V2252 H1160" class="wyel"/>
+<path d="M1000 2340 H1100 V2330 H1160" class="wbrn"/>
+<circle cx="640" cy="2200" r="5" class="dot"/>
+<circle cx="640" cy="2226" r="5" class="dot"/>
+<circle cx="1160" cy="2252" r="5" class="dot"/>
+<circle cx="1160" cy="2330" r="5" class="dot"/>
+<text x="430" y="2340" class="tiny warn">A0–A2 / WP ties inferred</text>
+<path d="M1190 2252 H1880" class="stock"/>
+<path d="M1190 2330 H1880" class="stock"/>
+<text x="1300" y="2244" class="tiny">I²C SCL</text>
+<text x="1300" y="2322" class="tiny">I²C SDA</text>
+<circle cx="1680" cy="2252" r="5.5" class="dot"/>
+<circle cx="1600" cy="2330" r="5.5" class="dot"/>
+<path d="M1585 2150 H1695" class="stock"/>
+<text x="1640" y="2140" class="tiny b" text-anchor="middle">+3V3</text>
+<path d="M1680 2150 V2170 l9 5 l-18 10 l18 10 l-18 10 l18 10 l-18 10 l9 5 V2252" class="inf"/>
+<path d="M1600 2150 V2170 l9 5 l-18 10 l18 10 l-18 10 l18 10 l-18 10 l9 5 V2245 A7 7 0 0 1 1600 2259 V2330" class="inf"/>
+<text x="1580" y="2190" class="tiny warn" text-anchor="end">SDA pull-up (4.7 kΩ?)</text>
+<text x="1698" y="2190" class="tiny warn">SCL pull-up (4.7 kΩ?)</text>
+<rect x="1910" y="2210" width="240" height="230" rx="4" class="ic"/>
+<text x="2030" y="2320" class="ref" text-anchor="middle">U5</text>
+<text x="2030" y="2340" class="tiny" text-anchor="middle">DS3231 RTC (stock)</text>
+<text x="2030" y="2356" class="tiny" text-anchor="middle">I²C addr 0x68</text>
+<path d="M1880 2252 L1910 2252" class="pin"/><text x="1918" y="2257" class="pn">SCL</text>
+<path d="M1880 2330 L1910 2330" class="pin"/><text x="1918" y="2335" class="pn">SDA</text>
+<path d="M1960 2180 L1960 2210" class="pin"/><text x="1960" y="2228" class="pn" text-anchor="middle">VCC</text>
+<path d="M1930 2180 H1990" class="stock"/><text x="1960" y="2172" class="tiny b" text-anchor="middle">+3V3</text>
+<path d="M1990 2440 L1990 2470" class="pin"/><text x="1990" y="2432" class="pn" text-anchor="middle">GND</text>
+<path d="M1990 2470 V2482 M1976 2482 H2004 M1981 2488 H1999 M1986 2494 H1994" class="gnd"/>
+<path d="M2150 2400 L2180 2400" class="pin"/><text x="2142" y="2405" class="pn" text-anchor="end">VBAT</text>
+<circle cx="2110" cy="2105" r="38" class="can"/>
+<text x="2110" y="2102" class="tiny b" text-anchor="middle">BT1</text>
+<text x="2110" y="2118" class="tiny" text-anchor="middle">Coin cell</text>
+<path d="M2148 2105 H2220 V2400 H2180" class="stock"/>
+<text x="2158" y="2098" class="tiny b">+</text>
+<path d="M2072 2105 H2045 V2117 M2031 2117 H2059 M2036 2123 H2054 M2041 2129 H2049" class="gnd"/>
+</g>
+<text x="30" y="2505" class="small">ikeysolomon/Juwei17upgradeMods · Reading guide, sources and board checks: docs/juwei17-schematic.md</text>
+</svg>
