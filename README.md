@@ -119,7 +119,7 @@ For this drive train, both axes are configured at **7184.222 steps per degree**,
 
 ## Observed guiding
 
-Reported guiding was roughly 0.9 arcsec RMS before the changes (about +/-0.4 arcsec spread) and 0.6 arcsec RMS afterwards (+/-0.3 arcsec spread). These were informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement.
+Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread), Afterwards 0.6 arcsec RMS (+/-0.3 arcsec spread). These were informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding improved and the standard deviation of possible values I was seeing tightened. 
 
 ## Belt adjustment
 
