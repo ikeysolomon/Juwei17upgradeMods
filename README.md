@@ -6,7 +6,7 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 
 ## JUWEI17 board modifications
 
-Use the [wiring schematic](assets/juwei17-inferred-schematic.svg) alongside the photos below. It shows the shared UART, the MS1 address strap, and the FRAM wiring on the photographed v1 board. The [schematic guide](docs/juwei17-schematic.md) explains how to read the figures, which connections are inferred, and what to check on your own board.
+I had the UART and FRAM modifications on my JUWEI17 v1 done by a third party. The [wiring schematic](assets/juwei17-inferred-schematic.svg) reconstructs that work from the photos below. The [schematic guide](docs/juwei17-schematic.md) shows how the OnStepX pinmap, manufacturer documentation and other owners' reports help explain what the photos show, and which details still need a check on the board.
 
 ![JUWEI17 controller and driver wiring overview](assets/juwei17-board-overview.jpg)
 
