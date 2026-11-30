@@ -190,6 +190,19 @@ The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store*
 
 Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Measure the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before buying an alternative. The listing warns that its dimensions are manually measured. Its platform-generated AI overview is not used as a specification source.
 
+### Brake connector pigtail
+
+The XM-42 brake's own lead is just two bare wires with no connector, so it cannot plug into the Juwei's female brake port. To reuse that port, splice a single-ended 2-pin pigtail with a **male (pin-header-type) plug** onto the brake's two bare wires. A suitable part is the eBay listing "XH2.54mm Female Male Single End Electronics Wire Connector Plug Cable 2-12 Pole" from seller **HomeDIYer-Fastener US**, priced USD 5.15-39.38 depending on variant. Select the **XH2.54-2P Male, 10 cm** variant (red and black wires), which is one connector with bare wire ends. Search terms: **XH2.54 2P male single end 10cm**.
+
+![XH2.54-2P male 10 cm single-ended pigtail from the eBay listing](assets/xh254-2p-male-pigtail.png)
+
+1. Cut the pigtail's bare end to length and strip it. Strip and join it to the brake's two leads with solder and heat-shrink, or a suitable crimp splice, insulating each joint separately.
+2. **Orientation does not matter:** either brake wire can go to either pigtail wire, so there is no polarity to check. Splice the two pairs and insulate each joint.
+3. Check that the plug mates fully in the old brake's female port. The pitch (XH is **2.54 mm**), housing, and pin count must match that port; "male" and "female" labels vary between sellers, so compare the housing with the old brake's plug, or measure its pitch, before ordering.
+4. Provide strain relief, and check for shorts before applying power.
+
+I have not verified that the Juwei's brake port is XH2.54. Confirm it against the old brake's plug.
+
 ## Build
 
 The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
