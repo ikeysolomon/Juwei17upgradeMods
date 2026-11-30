@@ -131,6 +131,25 @@ axis steps per degree = motor full steps per revolution * microsteps * gear redu
 
 For this drive train, both axes are configured at **7184.222 steps per degree**, with 16 microsteps, a 500 mA hold setting, and a 1200 mA run setting. Use the FRAM table above to match the saved settings to this configuration; different gearing needs its own calculation and travel check.
 
+### Spliced motor wiring harness
+
+Custom harnesses were made by splicing the following two cable types together, giving a mating plug at each end: a **4-pin end for the JUWEI17 PCB** and a **6-pin end for the Moons motor**.
+
+| Component | Identifying details |
+| --- | --- |
+| [Pololu JST PH-style cable from Core Electronics](https://core-electronics.com.au/jst-ph-cable-6-pin-female-female-10cm-pololu.html) | **POLOLU-5643**; 6-pin, female-female, **2 mm pitch**, **10 cm**, **24 AWG** |
+| [4-pin JST XH extension cable from eBay](https://www.ebay.com.au/itm/156038771868?var=456663839836) | Item **156038771868**, variant **456663839836**; advertised as male-to-female, **XH2.54**, **300 mm**, **26 AWG** |
+
+These details also provide search terms if the listings disappear. Connector descriptions can be confusing: the desired ends plug into the PCB and motor, but the Pololu lead is sold as **female-female** because of its contacts. Match the actual mating housing, pitch, and contacts rather than relying on a "male end" label alone.
+
+On the **6-pin motor end**, I cut the **red and green wires**: the **second and fifth wires from left to right in the orientation used during assembly**. This leaves four connected conductors for the two motor windings while retaining the 6-position housing.
+
+![Spliced JUWEI17-to-Moons motor wiring harnesses](assets/juwei17-moons-motor-harnesses.png)
+
+*The completed harnesses, with the spliced sections insulated. The photo records this build; it is not a pin-numbered connector diagram.*
+
+The left-to-right description is orientation-dependent, not a universal pin-numbering rule; viewing the connector from the opposite face reverses the apparent order. Wire colours can also differ between replacement cables. Before connecting a harness, disconnect USB and motor power, identify both motor coil pairs from the motor documentation and continuity measurements, and verify their connections to the PCB's motor outputs. Do not assume that matching wire colours establishes the correct winding connections. Insulate each splice and the unused cut wire ends separately, check for shorts, and provide strain relief.
+
 ## Observed guiding
 
 Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread), Afterwards 0.6 arcsec RMS (+/-0.3 arcsec spread). These were informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding improved and the standard deviation of possible values I was seeing tightened. 
