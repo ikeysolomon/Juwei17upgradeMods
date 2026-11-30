@@ -175,7 +175,7 @@ Choose the **12 V version** and check the dimensions against your mount before o
 
 The RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
 
-A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, towards the motor**.
+A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
 
 A nut that does not sit flat can make the foam wobble as it rotates. This uneven rotation, or the foam rubbing against the sides of the brake, can cause repeating tracking errors or motor vibration. Check that the nut sits squarely and the foam has clearance throughout a full revolution when the brake is released.
 

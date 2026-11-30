@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="title description">
   <title id="title">RA brake operation and nut alignment</title>
-  <desc id="description">Conceptual side sections show compression plates clamping a foam disc with power off and separating for free rotation with power on. A fitting detail shows the nut secured to the motor shaft by a grub screw, with its flattest face towards the motor. Avoid overtightening and check foam clearance.</desc>
+  <desc id="description">Conceptual side sections show compression plates clamping a foam disc with power off and separating for free rotation with power on. A fitting detail shows the nut secured to the motor shaft by a grub screw, with its flattest face sitting flush against the motor face. Avoid overtightening and check foam clearance.</desc>
   <defs>
     <pattern id="foam" width="12" height="12" patternUnits="userSpaceOnUse">
       <rect width="12" height="12" fill="#d9efdf"/>
@@ -31,60 +31,69 @@
 
   <rect x="25" y="95" width="560" height="335" rx="8" class="panel"/>
   <text x="45" y="130" class="heading">POWER OFF - shaft held</text>
-  <rect x="282" y="180" width="46" height="190" class="shaft"/>
-  <rect x="135" y="218" width="340" height="20" class="plate"/>
-  <rect x="135" y="278" width="340" height="20" class="plate"/>
-  <rect x="155" y="238" width="111" height="40" class="foam"/>
-  <rect x="344" y="238" width="111" height="40" class="foam"/>
-  <rect x="266" y="238" width="78" height="40" class="nut"/>
-  <rect x="282" y="238" width="46" height="40" class="shaft"/>
-  <path d="M190 170 V209 M420 346 V307" class="motion"/>
-  <text x="45" y="205" class="small">Compression plates</text>
-  <path d="M100 210 L135 225" class="leader"/>
-  <text x="45" y="332" class="small">Foam disc</text>
-  <path d="M135 327 L172 270" class="leader"/>
-  <rect x="235" y="370" width="140" height="32" rx="4" class="plate"/>
+  <rect x="135" y="360" width="340" height="50" class="plate"/>
   <text x="305" y="392" text-anchor="middle" class="small">Motor</text>
-  <text x="400" y="392" class="small">Plates clamp foam</text>
+  <rect x="282" y="190" width="46" height="170" class="shaft"/>
+  <rect x="135" y="280" width="147" height="20" class="plate"/>
+  <rect x="328" y="280" width="147" height="20" class="plate"/>
+  <rect x="135" y="340" width="131" height="20" class="plate"/>
+  <rect x="344" y="340" width="131" height="20" class="plate"/>
+  <rect x="155" y="300" width="111" height="40" class="foam"/>
+  <rect x="344" y="300" width="111" height="40" class="foam"/>
+  <rect x="266" y="300" width="78" height="60" class="nut"/>
+  <rect x="282" y="300" width="46" height="60" class="shaft"/>
+  <path d="M240 236 V271" class="motion"/>
+  <path d="M410 236 V271" class="motion"/>
+  <text x="45" y="226" class="small">Upper plate clamps down</text>
+  <text x="45" y="326" class="small">Foam</text>
+  <path d="M90 321 L158 318" class="leader"/>
+  <text x="490" y="355" class="small">Lower</text>
+  <text x="490" y="373" class="small">plate</text>
 
   <rect x="615" y="95" width="560" height="335" rx="8" class="panel"/>
   <text x="635" y="130" class="heading">POWER ON - shaft free to rotate</text>
-  <rect x="872" y="180" width="46" height="190" class="shaft"/>
-  <rect x="725" y="195" width="340" height="20" class="plate"/>
-  <rect x="725" y="301" width="340" height="20" class="plate"/>
-  <rect x="745" y="230" width="111" height="56" class="foam"/>
-  <rect x="934" y="230" width="111" height="56" class="foam"/>
-  <rect x="856" y="230" width="78" height="56" class="nut"/>
-  <rect x="872" y="230" width="46" height="56" class="shaft"/>
-  <path d="M780 186 V151 M1010 330 V365" class="motion"/>
-  <text x="635" y="278" class="small">Gap</text>
-  <path d="M673 272 L741 222" class="leader"/>
-  <path d="M960 255 C1015 230 1040 270 995 284" class="motion"/>
-  <rect x="825" y="370" width="140" height="32" rx="4" class="plate"/>
+  <rect x="725" y="360" width="340" height="50" class="plate"/>
   <text x="895" y="392" text-anchor="middle" class="small">Motor</text>
-  <text x="990" y="392" class="small">Plates separate</text>
+  <rect x="872" y="190" width="46" height="170" class="shaft"/>
+  <rect x="725" y="256" width="147" height="20" class="plate"/>
+  <rect x="918" y="256" width="147" height="20" class="plate"/>
+  <rect x="725" y="340" width="131" height="20" class="plate"/>
+  <rect x="934" y="340" width="131" height="20" class="plate"/>
+  <rect x="745" y="300" width="111" height="34" class="foam"/>
+  <rect x="934" y="300" width="111" height="34" class="foam"/>
+  <rect x="856" y="300" width="78" height="60" class="nut"/>
+  <rect x="872" y="300" width="46" height="60" class="shaft"/>
+  <path d="M830 248 V213" class="motion"/>
+  <path d="M1000 248 V213" class="motion"/>
+  <text x="635" y="203" class="small">Upper plate lifts away</text>
+  <text x="635" y="300" class="small">Gap</text>
+  <path d="M672 294 L741 288" class="leader"/>
+  <path d="M960 318 C1015 293 1040 333 995 347" class="motion"/>
 
   <rect x="25" y="450" width="1150" height="300" rx="8" class="panel"/>
   <text x="45" y="485" class="heading">CENTRE DETAIL - fitting the nut</text>
-  <rect x="277" y="510" width="46" height="190" class="shaft"/>
-  <rect x="90" y="545" width="160" height="80" class="foam"/>
-  <rect x="350" y="545" width="160" height="80" class="foam"/>
-  <rect x="250" y="540" width="100" height="90" class="nut"/>
-  <rect x="277" y="540" width="46" height="90" class="shaft"/>
-  <rect x="320" y="565" width="38" height="18" fill="#526273" stroke="#1b2430" stroke-width="2"/>
-  <path d="M349 568 V580" stroke="#fff" stroke-width="2"/>
-  <path d="M250 630 H350" stroke="#245b83" stroke-width="5"/>
-  <rect x="220" y="700" width="160" height="30" rx="4" class="plate"/>
-  <text x="300" y="721" text-anchor="middle" class="small">Motor</text>
-  <text x="45" y="664" class="small">Flattest face down</text>
-  <path d="M197 658 L255 632" class="leader"/>
-  <text x="410" y="528" class="small">Nut-shaped hole in foam</text>
-  <path d="M405 531 L350 546" class="leader"/>
+  <rect x="110" y="680" width="420" height="50" class="plate"/>
+  <text x="320" y="712" text-anchor="middle" class="small">Motor</text>
+  <rect x="297" y="510" width="46" height="170" class="shaft"/>
+  <rect x="110" y="660" width="160" height="20" class="plate"/>
+  <rect x="370" y="660" width="160" height="20" class="plate"/>
+  <rect x="130" y="580" width="140" height="80" class="foam"/>
+  <rect x="370" y="580" width="140" height="80" class="foam"/>
+  <rect x="270" y="580" width="100" height="100" class="nut"/>
+  <rect x="297" y="580" width="46" height="100" class="shaft"/>
+  <rect x="340" y="610" width="38" height="18" fill="#526273" stroke="#1b2430" stroke-width="2"/>
+  <path d="M369 613 V625" stroke="#fff" stroke-width="2"/>
+  <path d="M270 680 H370" stroke="#245b83" stroke-width="5"/>
+  <text x="45" y="575" class="small">Lower plate</text>
+  <path d="M90 581 L120 662" class="leader"/>
+  <text x="400" y="540" class="small">Nut-shaped hole in foam</text>
+  <path d="M410 545 L370 585" class="leader"/>
   <text x="590" y="540">Grub screw secures the nut to the motor shaft.</text>
-  <path d="M580 542 L358 574" class="leader"/>
+  <path d="M580 545 L378 619" class="leader"/>
   <text x="590" y="585" class="warning">Do not overtighten: the nut can twist out of alignment</text>
   <text x="590" y="611" class="warning">and no longer sit flat.</text>
-  <text x="590" y="656">Fit the flattest face towards the motor.</text>
+  <text x="590" y="656">Flattest nut face down, sitting flush on the motor face.</text>
+  <path d="M580 660 L372 679" class="leader"/>
   <text x="590" y="687">Check for wobble and foam rubbing the brake sides</text>
   <text x="590" y="713">throughout a full revolution with the brake released.</text>
 </svg>
