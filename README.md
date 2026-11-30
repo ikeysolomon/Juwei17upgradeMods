@@ -45,6 +45,8 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
+**1 kΩ is a well-supported nominal value for this standard UART arrangement**, not just a guess from the photo: [OnStepX's UART documentation](https://onstep.groups.io/g/main/wiki/29975), an [ESP32-C3 curtain controller](https://github.com/Bri-J-C/CurtainController_TMC2209#tmc2209-uart-wiring), and an [ESPHome TMC2209 implementation](https://github.com/slimcdk/esphome-custom-components/blob/master/esphome/components/tmc2209/README.md#configuration-of-uart-bus) all specify it. The resistor lets the driver pull the shared line low to reply while ESP32 TX idles high. This supports the **design value**, but does not establish the value or hidden wiring under this board's sleeve. See the [corroboration and BTT module qualification](docs/juwei17-schematic.md#uart-resistor-corroboration) before treating an external resistor as necessary on a particular module/pad.
+
 ### Replacement heatsink details
 
 The linked eBay item **184650895461**, sold by **koktech**, was checked on **30 November 2026**. These details preserve what to search for if the listing disappears:

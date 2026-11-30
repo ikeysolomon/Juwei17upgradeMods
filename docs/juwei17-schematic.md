@@ -18,7 +18,7 @@ Green and the four FRAM wire colours show the routes interpreted from the photos
 
 ## A and B: shared UART and driver addresses
 
-The [pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) uses `Serial1` at 115200 baud: **RX is GPIO23 (WROOM pad 37)** and **TX is GPIO5 (pad 29)**. The photos show a green wire joining both drivers and running to the ESP32. The sleeved part is consistent with the TMC2209 single-wire circuit: RX listens directly on `PDN_UART`, while TX reaches it through a series resistor. **1 kΩ is a reference value**, not a measurement of the part under the sleeve. The series resistor lets the addressed driver reply on the same line without directly opposing the ESP32 TX output.
+The [pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) uses `Serial1` at 115200 baud: **RX is GPIO23 (WROOM pad 37)** and **TX is GPIO5 (pad 29)**. The photos show a green wire joining both drivers and running to the ESP32. The sleeved part is consistent with the TMC2209 single-wire circuit: RX listens directly on `PDN_UART`, while TX reaches it through a series resistor. **1 kΩ is a well-supported nominal design value**, not a measurement of the part under the sleeve; the corroborating references below explain why it is a credible choice for this topology. The series resistor lets the addressed driver reply on the same line without directly opposing the ESP32 TX output.
 
 The driver photos show `RX` and `TX` markings. Here they identify physical pads, not two independent signals from the TMC2209. The [BTT module documentation](https://global.bttwiki.com/TMC2209.html) describes J1-4 as the default `PDN_UART` position and J1-5 as an alternate selected by moving a link. Its illustrated pinout is V1.1; use the markings to orient the V1.3 modules and check their actual routing before relying on the alternate position.
 
@@ -31,6 +31,20 @@ The left module's MS1-to-VDD strap fits address 1, provided MS2 is low. The unst
 
 The [Config.h defaults](../firmware/OnStepX/Config.h) for the upgraded 400-step Moons motors are 16 microsteps, 500 mA hold, 1200 mA run, and 7184.222 steps per degree on both axes. They describe this setup, not every JUWEI17. Follow the [FRAM settings procedure](../README.md#fram) to check which settings are saved and in use.
 
+### UART resistor corroboration
+
+The following references were checked on **30 November 2026**. They agree on the same TX-through-resistor / RX-direct arrangement:
+
+| Reference | What it specifies |
+| --- | --- |
+| [OnStepX: TMC UART Advanced Configuration](https://onstep.groups.io/g/main/wiki/29975) | **1 kΩ** between the microcontroller TX and corresponding RX connection. RX is on the driver's shared `PDN_UART` line. It explains that the resistor allows the driver reply to overcome the microcontroller TX signal. |
+| [Bri-J-C ESP32-C3 curtain controller](https://github.com/Bri-J-C/CurtainController_TMC2209#tmc2209-uart-wiring), also documented in its [hardware guide](https://github.com/Bri-J-C/CurtainController_TMC2209/blob/master/HARDWARE.md#esp32-c3-to-tmc2209) | **1 kΩ in the TX leg**, with RX on the same driver UART line. It specifically explains that the driver must be able to pull the line low against the ESP32's idling-high TX output. |
+| [slimcdk ESPHome TMC2209 component](https://github.com/slimcdk/esphome-custom-components/blob/master/esphome/components/tmc2209/README.md#configuration-of-uart-bus) | TX connects to `PDN_UART` **through 1 kΩ**; RX connects **directly**. Its bus configuration also supports multiple addressed drivers. |
+
+Together, these are good corroboration for specifying **1 kΩ as the nominal isolation resistor in the standard single-wire circuit**. They are not measurements of the JUWEI17 modification. When the driver replies, ESP32 TX remains high; the resistor limits the opposing TX current so the driver can drive the bus low. Without suitable isolation, TX can prevent a valid reply. RX normally also sees the controller's own transmitted request even with the resistor fitted, so an echoed request alone is not proof of a missing resistor or successful two-way communication.
+
+**BTT/module qualification:** some TMC2209 modules already include the isolation resistor on a particular UART pad, as the ESP32-C3 guide notes; the OnStepX guide explicitly identifies this feature on FYSETC v3.1. Do not assume every BTT V1.3 module has that same arrangement, or that a resistor used to select a UART header position is the required 1 kΩ isolation resistor. The [BTT guide](https://global.bttwiki.com/TMC2209.html#pin-setting-of-uart-mode) describes moving a link to select J1-4 or J1-5, rather than establishing the isolation resistance of this photographed installation. With power disconnected, trace the selected pad and measure the actual TX-to-bus path, including any onboard resistor and any bypass through the socket. Do not blindly add another 1 kΩ if suitable isolation is already in that path.
+
 ## C: FRAM on the RTC bus
 
 The four external connections are 3.3 V, ground, SDA and SCL. The ESP32 pad numbers below are **module** numbers, not pin numbers on the ESP32 chip inside it.
@@ -41,6 +55,8 @@ The four external connections are 3.3 V, ground, SDA and SCL. The ESP32 pad numb
 | GND | 1 | Black |
 | SDA / GPIO21 | 33 | Brown |
 | SCL / GPIO22 | 36 | Yellow |
+
+**Home-sensor compatibility warning:** GPIO21 and GPIO22 are shared with the I²C FRAM/RTC bus. The [JUWEI17 pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) also assigns axis 1 home sense to AUX3/GPIO21 and axis 2 home sense to AUX4/GPIO22. These home-sense assignments cannot be used independently while this I²C configuration is active. Keep home sensing disabled on these pins; enabling it requires remapping the home sensors to suitable, otherwise unused GPIOs and changing the wiring accordingly.
 
 The wiring reported in [Cloudy Nights post #1187](https://www.cloudynights.com/forums/topic/918425-juwei-17-mounts-on-aliexpress/?do=findComment&comment=14103326) supports the GPIO assignments; wire colours are specific to these photos. The same discussion reports a FRAM at `0x50` and a DS3231 at `0x68` sharing the bus. One contributor attached the FRAM to the RTC legs instead of the ESP32 pads; the four signals are the same.
 
