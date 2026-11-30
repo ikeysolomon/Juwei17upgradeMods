@@ -171,6 +171,18 @@ A square 42 mm, 12 V electromagnetic spring brake from [AliExpress](https://www.
 
 Choose the **12 V version** and check the dimensions against your mount before ordering.
 
+### Brake operation and foam insert
+
+The RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
+
+A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, towards the motor**.
+
+A nut that does not sit flat can make the foam wobble as it rotates. This uneven rotation, or the foam rubbing against the sides of the brake, can cause repeating tracking errors or motor vibration. Check that the nut sits squarely and the foam has clearance throughout a full revolution when the brake is released.
+
+![RA brake diagram showing power-off clamping, powered release, and correct nut orientation](assets/juwei17-ra-brake-operation.svg)
+
+*Conceptual side sections, not to scale. The centre detail shows the nut and grub screw; inspect the actual assembly for fit and clearance.*
+
 ### Replacement brake details
 
 The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. It offers separate **12 V** and **24 V** selections; these are not evidence that one coil supports both voltages. The seller's parameter image identifies the model as **XM-42**, a metal-bodied square DC electromagnetic **static brake** for 42 mm motors.
