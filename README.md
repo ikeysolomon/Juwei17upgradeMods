@@ -194,7 +194,7 @@ Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm moun
 
 The XM-42 brake's own lead is just two bare wires with no connector, so it cannot plug into the Juwei's female brake port. To reuse that port, splice a single-ended 2-pin pigtail with a **male (pin-header-type) plug** onto the brake's two bare wires. A suitable part is the eBay listing "XH2.54mm Female Male Single End Electronics Wire Connector Plug Cable 2-12 Pole" from seller **HomeDIYer-Fastener US**, priced USD 5.15-39.38 depending on variant. Select the **XH2.54-2P Male, 10 cm** variant (red and black wires), which is one connector with bare wire ends. Search terms: **XH2.54 2P male single end 10cm**.
 
-![XH2.54-2P male 10 cm single-ended pigtail from the eBay listing](assets/xh254-2p-male-pigtail-cropped.png)
+<p align="center"><img src="assets/xh254-2p-male-pigtail-cropped.png" alt="XH2.54-2P male 10 cm single-ended pigtail from the eBay listing" width="400"></p>
 
 1. Cut the pigtail's bare end to length and strip it. Strip and join it to the brake's two leads with solder and heat-shrink, or a suitable crimp splice, insulating each joint separately.
 2. **Orientation does not matter:** either brake wire can go to either pigtail wire, so there is no polarity to check. Splice the two pairs and insulate each joint.
