@@ -45,6 +45,20 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
+### Replacement heatsink details
+
+The linked eBay item **184650895461**, sold by **koktech**, was checked on **30 November 2026**. These details preserve what to search for if the listing disappears:
+
+| Detail | Listing information |
+| --- | --- |
+| Size per heatsink | **8.8 x 8.8 x 5 mm** (length x width x height) |
+| Material and finish | Silver-coloured aluminium, finned |
+| Attachment | Advertised as self-adhesive |
+| Pack quantity | 5 heatsinks |
+| Brand / part number | Unbranded; no manufacturer part number supplied |
+
+Search terms: **8.8 x 8.8 x 5 mm aluminium self-adhesive heatsink**. The seller does not specify thermal resistance, adhesive temperature rating, or electrical insulation. The metal heatsink is conductive; check that it cannot bridge pins or touch the enclosure, and allow for the adhesive when checking installed height. Matching the dimensions alone does not establish adequate cooling.
+
 ### Driver addresses and board revisions
 
 RA and DEC share the UART bus, so they need different addresses. The pinmap expects the following **states at the TMC2209 chip's address inputs**, not a particular jumper position:
@@ -136,9 +150,37 @@ A square 42 mm, 12 V electromagnetic spring brake from [AliExpress](https://www.
 
 Choose the **12 V version** and check the dimensions against your mount before ordering.
 
+### Replacement brake details
+
+The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. It offers separate **12 V** and **24 V** selections; these are not evidence that one coil supports both voltages. The seller's parameter image identifies the model as **XM-42**, a metal-bodied square DC electromagnetic **static brake** for 42 mm motors.
+
+| Detail | Seller's advertised information |
+| --- | --- |
+| Motor / face size | 42 mm square motor format (NEMA17-sized) |
+| Mounting pattern | Drawing shows **31 x 31 mm** hole centres and **four 3.5 mm diameter** mounting holes |
+| Axial size | Drawing indicates **22 mm**; confirm the complete installed height, including hub and mounting parts |
+| Torque | **0.45 N m**, not independently measured here |
+| Voltage | Select **12 V** for this modification; the generic parameter image instead describes 24 V DC with customisation available |
+| Electrical figures | Parameter image lists **3.4 W** and **0.5 A** |
+| Duty rating | Parameter image lists **50%**, without a cycle duration or test conditions |
+| Shaft fit | A buyer reports nominal 5 mm shaft compatibility but an undersized supplied clamping insert; this is a fit warning, not a verified bore specification |
+
+**The electrical figures are inconsistent:** 24 V at 0.5 A would be 12 W, not 3.4 W; even 12 V at 0.5 A would be 6 W. Do not use this generic table to size the brake supply or assume the 12 V variant has those ratings. Confirm the actual coil voltage, current, duty cycle, holding torque, and power-off holding / powered-release behaviour with the supplier and the supplied unit. In particular, the advertised 50% duty rating does not establish suitability for continuous powered release.
+
+Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Measure the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before buying an alternative. The listing warns that its dimensions are manually measured. Its platform-generated AI overview is not used as a specification source.
+
 ## Build
 
-Install Arduino CLI, the `esp32:esp32` core, and the libraries needed by this OnStepX configuration. The helper looks in the usual Arduino IDE install location, then on `PATH`. Run it from the repository root:
+The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
+
+- Arduino CLI **1.3.1**.
+- ESP32 core **2.0.17**, from `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
+- **Rtc by Makuna 2.5.0**, for the DS3231 RTC.
+- Howard Dutton's **TMC2209 fork**, pinned to commit [`61503030a4f5eaa21ba0bb8e76a66e63f821267f`](https://github.com/hjd1964/TMC2209/tree/61503030a4f5eaa21ba0bb8e76a66e63f821267f). The registry's similarly named TMC2209 library is not a substitute for this legacy driver.
+
+Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
+
+For a matching local build, install the versions above (the workflow shows the exact installation commands). The helper looks for Arduino CLI in the usual Arduino IDE install location, then on `PATH`. Run it from the repository root:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1
