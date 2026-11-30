@@ -15,15 +15,19 @@ jobs:
     defaults:
       run:
         shell: pwsh
-    env:
-      ARDUINO_DIRECTORIES_DATA: ${{ runner.temp }}\arduino\data
-      ARDUINO_DIRECTORIES_DOWNLOADS: ${{ runner.temp }}\arduino\downloads
-      ARDUINO_DIRECTORIES_USER: ${{ runner.temp }}\arduino\user
-      ARDUINO_CONFIG_FILE: ${{ runner.temp }}\arduino\arduino-cli.yaml
-
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Configure isolated Arduino paths
+        run: |
+          $arduinoRoot = Join-Path $env:RUNNER_TEMP "arduino"
+          @(
+            "ARDUINO_DIRECTORIES_DATA=$(Join-Path $arduinoRoot 'data')"
+            "ARDUINO_DIRECTORIES_DOWNLOADS=$(Join-Path $arduinoRoot 'downloads')"
+            "ARDUINO_DIRECTORIES_USER=$(Join-Path $arduinoRoot 'user')"
+            "ARDUINO_CONFIG_FILE=$(Join-Path $arduinoRoot 'arduino-cli.yaml')"
+          ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
 
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v2
