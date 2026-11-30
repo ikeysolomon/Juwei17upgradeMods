@@ -201,8 +201,6 @@ The XM-42 brake's own lead is just two bare wires with no connector, so it canno
 3. Check that the plug mates fully in the old brake's female port. The pitch (XH is **2.54 mm**), housing, and pin count must match that port; "male" and "female" labels vary between sellers, so compare the housing with the old brake's plug, or measure its pitch, before ordering.
 4. Provide strain relief, and check for shorts before applying power.
 
-I have not verified that the Juwei's brake port is XH2.54. Confirm it against the old brake's plug.
-
 ## Build
 
 The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
