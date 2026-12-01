@@ -640,7 +640,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <g transform="translate(0 -165)">
 <rect x="20" y="2000" width="2420" height="630" rx="8" class="panel"/>
 <text x="40" y="2032" class="h2">C. Piggy-back FRAM and DS3231 — oriented to match the wiring close-up</text>
-<text x="40" y="2060" class="small warn">Existing close-ups remain clearer for FRAM. New driver photo does not resolve hidden pin ties or package orientation.</text>
+<text x="40" y="2060" class="small warn">FRAM wiring is based on the close-ups. Hidden pin ties and package orientation are unverified.</text>
 <rect x="640" y="2110" width="520" height="470" rx="4" class="modic"/>
 <rect x="650" y="2118" width="500" height="56" rx="3" class="chip"/>
 <text x="900" y="2150" class="tiny b" text-anchor="middle">PCB antenna (towards the drivers)</text>

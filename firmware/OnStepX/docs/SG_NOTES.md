@@ -179,7 +179,7 @@ This lets the protected mode become useful without requiring explicit training
 for every speed/direction/angle bin. The seed is still conservative because the
 trip threshold is placed below the observed sample by the built-in margin.
 
-Set this to `OFF` if you want the older behavior where training-off bins only
+Set this to `OFF` to make training-off bins only
 adapt slowly through the normal healthy-sample path.
 
 ### SG_ANGLE_BINS
