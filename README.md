@@ -4,6 +4,24 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 
 > **Before moving the mount:** this setup uses `7184.222` steps per degree on both axes. Uploading firmware does not replace existing runtime settings. Follow the [FRAM procedure](#fram), restart the controller, and check the saved settings again before testing motion.
 
+## Contents
+
+- [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
+- [TMC2209 hardware UART](#tmc2209-hardware-uart)
+  - [Checking UART communication](#checking-uart-communication)
+- [FRAM](#fram)
+  - [Set, restart, then verify](#set-restart-then-verify)
+- [400-step motors](#400-step-motors)
+  - [Spliced motor wiring harness](#spliced-motor-wiring-harness)
+- [Observed guiding](#observed-guiding)
+- [Belt adjustment](#belt-adjustment)
+- [Shorter height profile 12 V RA brake](#shorter-height-profile-12-v-ra-brake)
+  - [Brake connector pigtail](#brake-connector-pigtail)
+- [Build](#build)
+- [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32)
+- [Source layout](#source-layout)
+- [License and attribution](#license-and-attribution)
+
 ## JUWEI17 board modifications
 
 I had the UART and FRAM modifications on my JUWEI17 v1 done by a third party. The [wiring schematic](assets/juwei17-inferred-schematic.svg) reconstructs that work from the photos below. The [schematic guide](docs/juwei17-schematic.md) shows how the OnStepX pinmap, manufacturer documentation and other owners' reports help explain what the photos show, and which details still need a check on the board.
