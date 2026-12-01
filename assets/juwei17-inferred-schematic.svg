@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2460" height="2545" viewBox="0 0 2460 2545" role="img" aria-labelledby="sheet-title sheet-desc">
 <title id="sheet-title">JUWEI17 v1 upgrade wiring</title>
-<desc id="sheet-desc">ESP32 and TMC2209 wiring, a top view of the driver wires, and a photo-oriented view of the FRAM and RTC bus.</desc>
+<desc id="sheet-desc">ESP32 and TMC2209 wiring with apparent RX-to-TX solder bridges on both driver modules, a top view of the driver wires, and a photo-oriented view of the FRAM and RTC bus. Bridge continuity and hidden FRAM connections remain unverified.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 .title{font-size:31px;font-weight:700}.sub{font-size:18px}.h2{font-size:21px;font-weight:700}
@@ -22,6 +22,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 .heat{fill:#e3e6ea;stroke:#9aa3ad;stroke-width:1.5}.pcb{fill:#e9f3ec;stroke:#7aa58a;stroke-width:1.5}
 .modpcb{fill:#c9374a;fill-opacity:.18;stroke:#9b2335;stroke-width:1.5}
 .padc{fill:#d9d9d9;stroke:#555;stroke-width:1.5}
+.solder{stroke:#9299a1;stroke-width:10;stroke-linecap:round;fill:none}
 .sleeve{fill:#138a4f;fill-opacity:.35;stroke:#0b5e35;stroke-width:1.5}
 .can{fill:#d7dbe0;stroke:#6b7480;stroke-width:1.5}
 .fram{fill:#222;stroke:#000;stroke-width:1}.capy{fill:#f2c230;stroke:#9a7a10;stroke-width:1.5}
@@ -249,7 +250,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <path d="M1100 372 L1100 1050 L1330 1050" class="mod"/>
 <circle cx="1100" cy="460" r="5.5" class="dotm"/>
 <path d="M1100 460 L1330 460" class="mod"/>
-<text x="1088" y="1000" class="tiny green" transform="rotate(-90 1088 1000)">single-wire UART bus 115200 8N1 → J1-4 PDN_UART of both drivers</text>
+<text x="1088" y="1000" class="tiny green" transform="rotate(-90 1088 1000)">single-wire UART bus 115200 8N1 → apparent RX/TX bridges on both drivers</text>
 <rect x="1360" y="300" width="600" height="360" rx="4" class="modic"/>
 <text x="1360" y="288" class="ref">U3 — BTT TMC2209 V1.3 — left socket · expected DEC / address 1</text>
 <rect x="1530" y="318" width="260" height="318" rx="3" class="chip"/>
@@ -280,7 +281,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <text x="1782" y="425" class="tiny" text-anchor="end">OA2</text>
 <path d="M1790 420 L1915 420" class="int"/>
 <path d="M1330 460 L1360 460" class="pin"/>
-<text x="1368" y="465" class="pn">J1-4</text>
+<text x="1368" y="465" class="pn">J1-4 / RX</text>
 <path d="M1960 460 L1990 460" class="pin"/>
 <text x="1952" y="465" class="pn" text-anchor="end">A1</text>
 <text x="1538" y="465" class="tiny">PDN_UART</text>
@@ -288,7 +289,10 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <text x="1782" y="465" class="tiny" text-anchor="end">OA1</text>
 <path d="M1790 460 L1915 460" class="int"/>
 <path d="M1330 500 L1360 500" class="pin"/>
-<text x="1368" y="505" class="pn">J1-5 (alt. UART)</text>
+<text x="1368" y="505" class="pn">J1-5 / TX</text>
+<path d="M1305 460 V500 H1330" class="inf"/>
+<circle cx="1305" cy="460" r="4.5" class="doti"/>
+<text x="1210" y="533" class="tiny warn">Solder bridge?</text>
 <path d="M1960 500 L1990 500" class="pin"/>
 <text x="1952" y="505" class="pn" text-anchor="end">B1</text>
 <text x="1782" y="505" class="tiny" text-anchor="end">OB1</text>
@@ -395,7 +399,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <text x="1782" y="1015" class="tiny" text-anchor="end">OA2</text>
 <path d="M1790 1010 L1915 1010" class="int"/>
 <path d="M1330 1050 L1360 1050" class="pin"/>
-<text x="1368" y="1055" class="pn">J1-4</text>
+<text x="1368" y="1055" class="pn">J1-4 / RX</text>
 <path d="M1960 1050 L1990 1050" class="pin"/>
 <text x="1952" y="1055" class="pn" text-anchor="end">A1</text>
 <text x="1538" y="1055" class="tiny">PDN_UART</text>
@@ -403,7 +407,10 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <text x="1782" y="1055" class="tiny" text-anchor="end">OA1</text>
 <path d="M1790 1050 L1915 1050" class="int"/>
 <path d="M1330 1090 L1360 1090" class="pin"/>
-<text x="1368" y="1095" class="pn">J1-5 (alt. UART)</text>
+<text x="1368" y="1095" class="pn">J1-5 / TX</text>
+<path d="M1305 1050 V1090 H1330" class="inf"/>
+<circle cx="1305" cy="1050" r="4.5" class="doti"/>
+<text x="1210" y="1123" class="tiny warn">Solder bridge?</text>
 <path d="M1960 1090 L1990 1090" class="pin"/>
 <text x="1952" y="1095" class="pn" text-anchor="end">B1</text>
 <text x="1782" y="1095" class="tiny" text-anchor="end">OB1</text>
@@ -570,7 +577,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <text x="1460" y="1584" class="tiny" text-anchor="middle">GND</text>
 <text x="1460" y="1708" class="tiny" text-anchor="middle">DIR</text>
 <text x="1010" y="1500" class="ref">U2 — right module</text>
-<text x="1010" y="1518" class="tiny">BTT TMC2209 V1.3, no strap</text>
+<text x="1010" y="1518" class="tiny">BTT TMC2209 V1.3, no MS1 strap</text>
 <rect x="1680" y="1470" width="280" height="320" rx="3" class="pcb"/>
 <rect x="1700" y="1530" width="240" height="240" rx="3" class="can"/>
 <path d="M1700 1478 L1720 1520" class="int"/>
@@ -617,6 +624,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <path d="M240 1720 L194 1720 A14 14 0 0 1 166 1720 L140 1720 L140 1540 L540 1540 L540 1560" class="mod"/>
 
 <text x="378" y="1770" class="tiny green b">MS1 → VDD strap</text>
+<path d="M360 1720 H420 M1220 1720 H1280" class="solder"/>
 <circle cx="800" cy="1846" r="26" class="ccap"/>
 <text x="800" y="1851" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">C4</text>
 <path d="M360 1720 V1850 H750 A50 50 0 0 1 850 1850 H2060 V1520 H1960" class="mod"/>
@@ -627,11 +635,12 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <rect x="1999" y="1548" width="22" height="110" rx="6" class="sleeve"/>
 <text x="2075" y="1560" class="tiny green b">Sleeved part (R_UART?)</text>
 <text x="2075" y="1840" class="tiny green b">Shared PDN_UART</text>
-<text x="40" y="1884" class="small">RX/TX are markings on the driver modules. Only the RX-marked pad (J1-4) is used for the shared line.</text>
+<text x="40" y="1884" class="small">Grey = apparent RX–TX solder bridges on both modules; green = shared bus. Confirm continuity and socket isolation; these are not the ESP32 RX/TX pins.</text>
 </g>
 <g transform="translate(0 -165)">
 <rect x="20" y="2000" width="2420" height="630" rx="8" class="panel"/>
 <text x="40" y="2032" class="h2">C. Piggy-back FRAM and DS3231 — oriented to match the wiring close-up</text>
+<text x="40" y="2060" class="small warn">Existing close-ups remain clearer for FRAM. New driver photo does not resolve hidden pin ties or package orientation.</text>
 <rect x="640" y="2110" width="520" height="470" rx="4" class="modic"/>
 <rect x="650" y="2118" width="500" height="56" rx="3" class="chip"/>
 <text x="900" y="2150" class="tiny b" text-anchor="middle">PCB antenna (towards the drivers)</text>
@@ -757,6 +766,7 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1b2430}
 <path d="M1017 2270 V2290 M1022 2274 V2286 M1027 2278 V2282" class="inf" style="stroke-dasharray:none"/>
 <ellipse cx="900" cy="2433" rx="24" ry="17" class="capy"/>
 <text x="868" y="2437" class="tiny warn" text-anchor="end">Yellow part (unidentified)</text>
+<text x="720" y="2466" class="tiny warn">Capacitor-like; value and terminals unverified</text>
 <path d="M800 2340 H740 V2200 H640" class="wblk"/>
 <path d="M1000 2250 H1040 V2303 A7 7 0 0 1 1040 2317 V2333 A7 7 0 0 1 1040 2347 V2490 H690 V2226 H640" class="wred"/>
 <path d="M1000 2310 H1080 V2252 H1160" class="wyel"/>

@@ -18,7 +18,11 @@ I had the UART and FRAM modifications on my JUWEI17 v1 done by a third party. Th
 
 ![JUWEI17 driver wiring detail](assets/juwei17-driver-detail.jpg)
 
-*Driver-header area and jumper wiring associated with the TMC2209 UART modification.*
+*ESP32/FRAM detail and nearby components. Together with the wiring close-up above, this is more useful for assessing FRAM than the new driver photo.*
+
+![BTT TMC2209 V1.3 with an apparent solder bridge between the RX and TX header pads](assets/juwei17-uart-solder-bridge.jpg)
+
+*Clearest RX/TX solder detail: the new photo shows the unstrapped module, corresponding to the right-hand driver in the overview, with its lettering upside down. The green wire's solder joint appears to span the adjacent TX and RX pads. The earlier wiring close-up also suggests a bridge on the left-hand module. Figures A and B now show both apparent bridges; continuity is not established by a photo.*
 
 ## TMC2209 hardware UART
 
@@ -44,6 +48,8 @@ Both RA and DEC axes are configured for TMC2209 UART operation:
 UART lets OnStepX set the driver microsteps and run/hold current settings. The original drivers were V985 TMC2209 modules which are not UART enabled. These were replaced with 2x BigTreeTech (BTT) v1.3 TMC2209. Their supplied heatsinks were found to be too tall for the JUWEI17 cavity. Shorter [heatsinks](https://www.ebay.com.au/itm/184650895461) were needed. Check clearance, cooling, and the current setting for the stepper motor drivers you actually install.
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
+
+**Driver-pad bridges:** the photos support solder joining the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. This replaces the earlier interpretation that only the RX-marked pad was connected. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. A bridge can also connect both underlying socket contacts, so check for a hidden TX-to-bus bypass before assuming the sleeved resistor provides isolation. See the [photo assessment and power-off checks](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses); this documents the photographed modification, not a recommendation to bridge every TMC2209 module.
 
 **1 kΩ is a well-supported nominal value for this standard UART arrangement**, not just a guess from the photo: [OnStepX's UART documentation](https://onstep.groups.io/g/main/wiki/29975), an [ESP32-C3 curtain controller](https://github.com/Bri-J-C/CurtainController_TMC2209#tmc2209-uart-wiring), and an [ESPHome TMC2209 implementation](https://github.com/slimcdk/esphome-custom-components/blob/master/esphome/components/tmc2209/README.md#configuration-of-uart-bus) all specify it. The resistor lets the driver pull the shared line low to reply while ESP32 TX idles high. This supports the **design value**, but does not establish the value or hidden wiring under this board's sleeve. See the [corroboration and BTT module qualification](docs/juwei17-schematic.md#uart-resistor-corroboration) before treating an external resistor as necessary on a particular module/pad.
 
@@ -89,6 +95,12 @@ Disconnect USB and motor power before checking continuity or changing wiring. Co
 ## FRAM
 
 This build uses MB85RC64 FRAM (`NV_MB85RC64`). When runtime axis settings are enabled, the saved values take precedence over [Config.h](firmware/OnStepX/Config.h). A firmware upload does not reset them.
+
+### Wiring assessment
+
+The existing [wiring close-up](assets/juwei17-wiring-closeup.jpg) and [ESP32/FRAM detail](assets/juwei17-driver-detail.jpg) remain clearer than the new driver photo for this modification. They support four wires to the ESP32-WROOM: black to GND (pad 1), red to 3.3 V (pad 2), brown to SDA/GPIO21 (pad 33), and yellow to SCL/GPIO22 (pad 36). These are photo-based assignments, not continuity measurements.
+
+The FRAM sits over the ESP32 shield under adhesive. The yellow component looks capacitor-like and may be supply decoupling, but neither its value nor both terminals can be traced reliably. The photos do not resolve the FRAM's pin-1 orientation, A0–A2/WP ties, or the actual bus pull-up connections. Figure C retains those uncertainties rather than treating them as newly verified. See the [FRAM wiring guide](docs/juwei17-schematic.md#c-fram-on-the-rtc-bus) for the shared RTC bus and GPIO21/GPIO22 home-sensor conflict. Verify persistence with the procedure below, not an I²C scan alone.
 
 ### Set, restart, then verify
 
