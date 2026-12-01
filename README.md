@@ -168,7 +168,7 @@ The left-to-right description is orientation-dependent, not a universal pin-numb
 
 For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. No counterweight is used.
 
-Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread), Afterwards 0.6 arcsec RMS (+/-0.3 arcsec spread). These were informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding improved and the standard deviation of possible values I was seeing tightened. 
+Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average has guiding improved and the standard deviation of min/max guide error I am seeing has tightened. 
 
 ## Belt adjustment
 
@@ -187,7 +187,7 @@ Choose the **12 V version** and check the dimensions against your mount before o
 
 ### Brake operation and foam insert
 
-The RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
+The new lower profile RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
 
 A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
 
