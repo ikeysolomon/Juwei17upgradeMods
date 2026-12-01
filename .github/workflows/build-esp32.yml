@@ -42,6 +42,14 @@ jobs:
           arduino-cli config init --dest-file $env:ARDUINO_CONFIG_FILE
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json --config-file $env:ARDUINO_CONFIG_FILE
           arduino-cli core update-index --config-file $env:ARDUINO_CONFIG_FILE
+          # Avoid stale GitHub release redirects without weakening archive verification.
+          $mkspiffsArchive = Join-Path $env:ARDUINO_DIRECTORIES_DOWNLOADS "packages\mkspiffs-0.2.3-arduino-esp32-win32.zip"
+          New-Item -ItemType Directory -Path (Split-Path -Parent $mkspiffsArchive) -Force | Out-Null
+          $mkspiffsUrl = "https://github.com/igrr/mkspiffs/releases/download/0.2.3/mkspiffs-0.2.3-arduino-esp32-win32.zip?download=$([guid]::NewGuid())"
+          Invoke-WebRequest -Uri $mkspiffsUrl -OutFile $mkspiffsArchive -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash -LiteralPath $mkspiffsArchive -Algorithm SHA256).Hash -ne "b647f2c2efe6949819c85ea9404271b55c7c9c25bcb98d3b98a1d0ba771adf56") {
+            throw "mkspiffs archive checksum does not match the pinned ESP32 package index."
+          }
           arduino-cli core install esp32:esp32@2.0.17 --config-file $env:ARDUINO_CONFIG_FILE
           arduino-cli lib install "Rtc by Makuna@2.5.0" --no-deps --config-file $env:ARDUINO_CONFIG_FILE
           # The legacy driver requires Howard Dutton's fork, not the registry's TMC2209 library.

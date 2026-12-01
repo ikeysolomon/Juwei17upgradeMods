@@ -234,6 +234,8 @@ The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push
 - **Rtc by Makuna 2.5.0**, for the DS3231 RTC.
 - Howard Dutton's **TMC2209 fork**, pinned to commit [`61503030a4f5eaa21ba0bb8e76a66e63f821267f`](https://github.com/hjd1964/TMC2209/tree/61503030a4f5eaa21ba0bb8e76a66e63f821267f). The registry's similarly named TMC2209 library is not a substitute for this legacy driver.
 
+The workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
+
 Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
 
 For a matching local build, install the versions above (the workflow shows the exact installation commands). The helper looks for Arduino CLI in the usual Arduino IDE install location, then on `PATH`. Run it from the repository root:
