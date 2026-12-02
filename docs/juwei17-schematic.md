@@ -4,7 +4,9 @@
 
 This is a reconstruction of a third-party upgrade, not the installer's wiring diagram. It covers the ESP32 controller, two BIGTREETECH TMC2209 V1.3 modules and a piggy-backed MB85RC64 FRAM on the photographed JUWEI17 v1 board. It isn't a full map of the factory PCB or a reference for the later Triton Goto board.
 
-The [board photos](../README.md#juwei17-board-modifications) show the visible wire routes, and the [OnStepX pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) shows which GPIOs and driver addresses the firmware expects. Manufacturer documentation explains how the parts work, while Cloudy Nights reports and related board designs provide useful cross-checks. For example, other owners report FRAM on the same I²C bus as the RTC, even when they tap it at different points. Those sources support the interpretation but don't establish hidden connections on this particular board. The value of the likely UART resistor under the sleeve and the FRAM pin ties under the adhesive are examples of details that still need checking on the hardware.
+The [board photos](../README.md#juwei17-board-modifications) show the visible wire routes, while the [OnStepX pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) identifies the GPIO assignments and driver addresses expected by the firmware.
+
+Manufacturer documentation, community reports and related board designs provide additional context for interpreting the photographs. These references help support the reconstruction but cannot establish concealed connections on this particular board. For example, other owners report FRAM on the same I²C bus as the RTC, even when they tap it at different points. The value of the likely UART resistor under the sleeve and the FRAM pin ties under the adhesive are examples of details that still need checking on the hardware.
 
 ## Reading the sheet
 

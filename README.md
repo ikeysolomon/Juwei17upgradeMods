@@ -12,6 +12,7 @@ The guide is based on a working, physically modified mount. Photographs, firmwar
 
 ## Contents
 
+- [Getting started](#getting-started)
 - [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
 - [TMC2209 hardware UART](#tmc2209-hardware-uart)
   - [Module pin cuts (both axes)](#module-pin-cuts-both-axes)
@@ -22,7 +23,7 @@ The guide is based on a working, physically modified mount. Photographs, firmwar
   - [Spliced motor wiring harness](#spliced-motor-wiring-harness)
 - [Observed guiding](#observed-guiding)
 - [Belt adjustment](#belt-adjustment)
-- [Shorter height profile 12 V RA brake](#shorter-height-profile-12-v-ra-brake)
+- [Lower-profile 12 V RA brake](#lower-profile-12-v-ra-brake)
   - [Brake connector pigtail](#brake-connector-pigtail)
 - [Build](#build)
 - [USB serial speeds](#usb-serial-speeds)
@@ -31,6 +32,18 @@ The guide is based on a working, physically modified mount. Photographs, firmwar
 - [ESP12 / ESP-12F flashing references](#esp12--esp-12f-flashing-references)
 - [Source layout](#source-layout)
 - [License and attribution](#license-and-attribution)
+
+## Getting started
+
+Follow this sequence through the documentation for this installation. Confirm your board revision and existing hardware first; not every JUWEI17 requires the same modifications.
+
+1. Review the [board modifications](#juwei17-board-modifications) and [wiring schematic](docs/juwei17-schematic.md).
+2. Confirm the [driver hardware, wiring and pin configuration](#tmc2209-hardware-uart).
+3. [Build the ESP32 firmware](#build).
+4. [Flash the controller](#flashing-the-juwei17-esp32) using the documented [DIP-switch configuration](#dip-switch-modes).
+5. [Configure and verify FRAM settings](#set-restart-then-verify).
+6. [Verify two-way UART communication](#checking-uart-communication).
+7. [Test unloaded axis movement and direction](#set-restart-then-verify), following step 7 only after settings persistence and UART communication have been verified.
 
 ## JUWEI17 board modifications
 
@@ -229,15 +242,13 @@ The original 118 mm belts were too slack for the available adjustment. Visible s
 
 Confirm belt routing, tooth profile, and tension after installation; avoid over-tensioning the belts or loading the motor bearings.
 
-## Shorter height profile 12 V RA brake
+## Lower-profile 12 V RA brake
 
 A square 42 mm, 12 V electromagnetic spring-applied, electrically released brake from [AliExpress](https://www.aliexpress.com/item/1005009190233217.html?spm=a2g0o.order_list.order_list_main.246.4f391802YLqfFH) fits the RA axis with a lower height profile. With this brake, the motor can be removed without stripping the whole mount; the original brake obstructed removal from the motor cavity.
 
 ### Brake operation and foam insert
 
-The brake is spring-applied and electrically released. When power is removed, the spring mechanism clamps the braking surfaces. Applying 12 V energises the electromagnet, releasing the brake and allowing the motor shaft to rotate.
-
-The new lower-profile RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **12 V applied**, the plates separate, allowing the foam and shaft to rotate freely.
+The brake is spring-applied and electrically released. It uses a foam disc sandwiched between two compression plates. With **power off**, the spring mechanism clamps the plates against the foam, holding the motor shaft in place. Applying **12 V** energises the electromagnet, separating the plates and allowing the foam and shaft to rotate freely.
 
 A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
 
