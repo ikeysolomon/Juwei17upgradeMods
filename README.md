@@ -43,7 +43,7 @@ I had the UART and FRAM modifications on my JUWEI17 v1 done by a third party. Th
 
 ![BTT TMC2209 V1.3 with an apparent solder bridge between the RX and TX header pads](assets/juwei17-uart-solder-bridge.jpg)
 
-*RX/TX solder detail of the unstrapped module, corresponding to the right-hand driver in the overview, with its lettering upside down. The green wire's solder joint appears to span the adjacent TX and RX pads. The wiring close-up also suggests a bridge on the left-hand module. Figures A and B show both apparent bridges; continuity is not established by a photo.*
+*RX/TX solder detail of the unstrapped module, corresponding to the right-hand driver in the overview, with its lettering upside down. The green wire's solder joint appears to span the adjacent TX and RX pads. Figures A and B in the schematic show the interpreted connections.*
 
 ## TMC2209 hardware UART
 
@@ -70,9 +70,9 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
-**Driver-pad bridges:** the photos support solder joining the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. In this build, the MS1-through-CLK header pins were also cut on both modules as described below, isolating those positions from the sockets. Verify that no remaining pin stub contacts its socket and check for any other hidden TX-to-bus bypass before assuming the sleeved resistor provides isolation. See the [photo assessment and power-off checks](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses); this documents the photographed modification, not a recommendation to bridge every TMC2209 module.
+**Driver-pad bridges:** the photos show apparent solder bridges between the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. The MS1-through-CLK header pins were cut on both modules to isolate those positions from the sockets. Check that no remaining pin stub contacts its socket and that ESP32 TX reaches the bus through the isolation resistor. The [schematic guide](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses) contains the detailed photo assessment and power-off checks.
 
-**1 kΩ is a well-supported nominal value for this standard UART arrangement**, not just a guess from the photo: [OnStepX's UART documentation](https://onstep.groups.io/g/main/wiki/29975), an [ESP32-C3 curtain controller](https://github.com/Bri-J-C/CurtainController_TMC2209#tmc2209-uart-wiring), and an [ESPHome TMC2209 implementation](https://github.com/slimcdk/esphome-custom-components/blob/master/esphome/components/tmc2209/README.md#configuration-of-uart-bus) all specify it. The resistor lets the driver pull the shared line low to reply while ESP32 TX idles high. This supports the **design value**, but does not establish the value or hidden wiring under this board's sleeve. See the [corroboration and BTT module qualification](docs/juwei17-schematic.md#uart-resistor-corroboration) before treating an external resistor as necessary on a particular module/pad.
+**1 kΩ is the nominal isolation resistor value for this standard UART arrangement.** It lets the driver pull the shared line low to reply while ESP32 TX idles high. The resistor under this board's sleeve has not been measured. See the [schematic guide's references and module-specific checks](docs/juwei17-schematic.md#uart-resistor-corroboration) to check whether a module already provides suitable isolation before adding an external resistor.
 
 ### Module pin cuts (both axes)
 
@@ -88,7 +88,7 @@ As part of the UART modification, the pins from **MS1 down to CLK, inclusive**, 
 
 The cuts disconnect the five module header positions from the JUWEI17 socket contacts; the module pads remain available for the external UART wiring and address strap. Cutting MS1/MS2 does **not** by itself establish different UART addresses: check the chip-level states in the [address table](#driver-addresses-and-board-revisions), including the module's onboard pulls and the DEC MS1-to-logic-supply strap.
 
-Disconnect **USB and motor power** before removing or modifying either module. Verify that each cut pin no longer reaches its socket contact, that no loose metal or solder bridges adjacent pads, and that EN, STEP, DIR, and the opposite row remain intact. These cuts document this particular BTT V1.3 installation, not a universal modification for other TMC2209 revisions.
+Disconnect **USB and motor power** before removing or modifying either module. Verify that each cut pin no longer reaches its socket contact, that no loose metal or solder bridges adjacent pads, and that EN, STEP, DIR, and the opposite row remain intact. These cuts apply to this BTT V1.3 installation.
 
 ### Replacement heatsink details
 
@@ -102,7 +102,7 @@ The linked eBay item **184650895461**, sold by **koktech**, was checked on **30 
 | Pack quantity | 5 heatsinks |
 | Brand / part number | Unbranded; no manufacturer part number supplied |
 
-Search terms: **8.8 x 8.8 x 5 mm aluminium self-adhesive heatsink**. The seller does not specify thermal resistance, adhesive temperature rating, or electrical insulation. The metal heatsink is conductive; check that it cannot bridge pins or touch the enclosure, and allow for the adhesive when checking installed height. Matching the dimensions alone does not establish adequate cooling.
+Search terms: **8.8 x 8.8 x 5 mm aluminium self-adhesive heatsink**. Check cooling and installed clearance, allowing for the adhesive thickness. Keep the conductive heatsink clear of pins and the enclosure.
 
 ### Driver addresses and board revisions
 
@@ -123,7 +123,9 @@ Disconnect USB and motor power before checking continuity or changing wiring. Co
 
 ### Checking UART communication
 
-1. With the mount unloaded and stationary, finish the FRAM procedure below and restart with the drivers powered.
+Before starting these checks, complete **steps 1–6** of [Set, restart, then verify](#set-restart-then-verify) to save the axis settings, restart, and verify persistence. Then check UART communication below before testing motion.
+
+1. Keep the mount unloaded and stationary, with the drivers powered.
 2. For a diagnostic build, set `DEBUG` to `VERBOSE` in [Extended.config.h](firmware/OnStepX/Extended.config.h) and add `#define MOTOR_DRIVER_DETECT`. Capture the startup log on USB at `SERIAL_DEBUG_BAUD` (230400 in this source); do not use that port for normal mount commands while debugging.
 3. Check the startup messages for **both axes**: RX 23, TX 5, 115200 baud, 16 microsteps, and the intended hold/run/goto settings. Treat missing-driver errors as a failure.
 4. A startup log or moving motor is not proof of two-way UART communication. The legacy driver can fall back to one-way operation. For a positive check, use a UART diagnostic or logic analyser to confirm valid TMC2209 register replies for address 0 and address 1 independently. Read IOIN to identify each TMC2209, check CHOPCONF for the programmed microsteps, and confirm IFCNT increments after a register write (the 8-bit counter wraps). Controller TX echo alone is not a driver reply. OnStep's `:GXA...#` commands below read stored settings, not these driver registers.
@@ -135,13 +137,15 @@ This build uses MB85RC64 FRAM (`NV_MB85RC64`). When runtime axis settings are en
 
 ### Wiring assessment
 
-The [wiring close-up](assets/juwei17-wiring-closeup.jpg) and [ESP32/FRAM detail](assets/juwei17-driver-detail.jpg) show this modification. They support four wires to the ESP32-WROOM: black to GND (pad 1), red to 3.3 V (pad 2), brown to SDA/GPIO21 (pad 33), and yellow to SCL/GPIO22 (pad 36). These are photo-based assignments, not continuity measurements.
+The [wiring close-up](assets/juwei17-wiring-closeup.jpg) and [ESP32/FRAM detail](assets/juwei17-driver-detail.jpg) show four wires to the ESP32-WROOM: black to GND (pad 1), red to 3.3 V (pad 2), brown to SDA/GPIO21 (pad 33), and yellow to SCL/GPIO22 (pad 36). The [FRAM wiring guide](docs/juwei17-schematic.md#c-fram-on-the-rtc-bus) records the photo-based assignments and checks.
 
-The FRAM sits over the ESP32 shield under adhesive. The yellow component looks capacitor-like and may be supply decoupling, but neither its value nor both terminals can be traced reliably. The photos do not resolve the FRAM's pin-1 orientation, A0–A2/WP ties, or the actual bus pull-up connections. Figure C marks these details as unverified. See the [FRAM wiring guide](docs/juwei17-schematic.md#c-fram-on-the-rtc-bus) for the shared RTC bus and GPIO21/GPIO22 home-sensor conflict. Verify persistence with the procedure below, not an I²C scan alone.
+The FRAM sits over the ESP32 shield under adhesive and shares the RTC's I²C bus. **Keep home sensing disabled on GPIO21/GPIO22 while they serve this bus.** Figure C and the wiring guide cover the concealed connections and component details. Use the procedure below to verify that settings survive a restart.
 
 ### Set, restart, then verify
 
 Use a mount-control application's raw OnStep command facility, or a serial terminal on the normal USB command port (9600 baud by default, with `DEBUG OFF`). Send one command at a time, including the final `#`. These commands and parameter numbers are for the 10.28x source in this repository.
+
+**Order:** save settings → restart → verify persistence (steps 1–6) → check UART → test motion (step 7).
 
 1. Stop tracking and slewing, unload the mount, and keep it stationary. Query `:GVN#` and confirm the expected firmware version. Record existing axis settings before changing them, especially direction and travel limits.
 2. Send `:SXAC,0#` to enable runtime axis settings. Expect `1` for success; `0` is failure. Restart the controller and reconnect before proceeding, so any pending revert/default settings are handled during initialization. Keep the drivers powered whenever the controller starts.
@@ -163,7 +167,7 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 
 5. Read all twelve values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
 6. Allow the FRAM writes to finish, then power-cycle the controller and reconnect. Query `:GVN#` again and repeat every read in the table. Check that the values survived the restart. If they did not, investigate FRAM and runtime-settings selection before moving anything.
-7. Complete the UART checks above. Then test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
+7. With persistence verified, complete the [UART communication checks](#checking-uart-communication). Then test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
 
 If an axis read still returns a bare `0` after the first restart, check for disabled runtime settings or a pending axis revert. `:SXA1,R#` / `:SXA2,R#` reset an axis to compiled defaults on the **next boot**, including its direction, limits, and driver settings. Use them only when you intend that full reset, then restart and repeat the checks. A whole-device `NV_WIPE` is not needed for this procedure.
 
@@ -220,8 +224,6 @@ Confirm belt routing, tooth profile, and tension after installation; avoid over-
 
 A square 42 mm, 12 V electromagnetic spring brake from [AliExpress](https://www.aliexpress.com/item/1005009190233217.html?spm=a2g0o.order_list.order_list_main.246.4f391802YLqfFH) fits the RA axis with a lower height profile. With this brake, the motor can be removed without stripping the whole mount; the original brake obstructed removal from the motor cavity.
 
-Choose the **12 V version** and check the dimensions against your mount before ordering.
-
 ### Brake operation and foam insert
 
 The new lower profile RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
@@ -236,22 +238,20 @@ A nut that does not sit flat can make the foam wobble as it rotates. This uneven
 
 ### Replacement brake details
 
-The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. It offers separate **12 V** and **24 V** selections; these are not evidence that one coil supports both voltages. The seller's parameter image identifies the model as **XM-42**, a metal-bodied square DC electromagnetic **static brake** for 42 mm motors.
+The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. Select the **12 V XM-42**, a metal-bodied square DC electromagnetic **static brake** for 42 mm motors.
 
 | Detail | Seller's advertised information |
 | --- | --- |
 | Motor / face size | 42 mm square motor format (NEMA17-sized) |
 | Mounting pattern | Drawing shows **31 x 31 mm** hole centres and **four 3.5 mm diameter** mounting holes |
 | Axial size | Drawing indicates **22 mm**; confirm the complete installed height, including hub and mounting parts |
-| Torque | **0.45 N m**, not independently measured here |
-| Voltage | Select **12 V** for this modification; the generic parameter image instead describes 24 V DC with customisation available |
-| Electrical figures | Parameter image lists **3.4 W** and **0.5 A** |
-| Duty rating | Parameter image lists **50%**, without a cycle duration or test conditions |
-| Shaft fit | A buyer reports nominal 5 mm shaft compatibility but an undersized supplied clamping insert; this is a fit warning, not a verified bore specification |
+| Torque | **0.45 N m** |
+| Voltage | **12 V** variant |
+| Shaft fit | Check the supplied clamping insert against the motor shaft; a buyer reports that the insert needed fitting for a nominal 5 mm shaft |
 
-**Choose the 12 V version for this modification**, not the 24 V option. Check that the supplied brake is rated for 12 V before connecting it to the JUWEI17 brake output.
+Check the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
 
-Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Measure the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before buying an alternative. The listing warns that its dimensions are manually measured. Its platform-generated AI overview is not used as a specification source.
+Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Check the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before ordering.
 
 ### Brake connector pigtail
 
@@ -323,7 +323,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two po
 ## Flashing the JUWEI17 ESP32
 
 1. Connect the JUWEI17 board to the computer with a data-capable USB cable and identify its serial port in Device Manager.
-2. Power off the board before changing the DIP switches. Set the switch block to the ESP32 flashing position shown below. Only use this switch arrangement when the board and switch labels match the photo.
+2. Power off and disconnect **both USB and the 12 V supply** before changing the DIP switches. Set the switch block to the ESP32 flashing position shown below. Check that the board and switch labels match the photo.
 
 	Set **1–3 ON and 4–6 OFF**, as confirmed by the owner and shown in this photo. See the [mode table](#dip-switch-modes) for orientation. Espressif's [ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the chip-level requirement: GPIO0 must be low during reset to enter the serial bootloader. It does not define the JUWEI17 DIP mapping.
 
@@ -331,7 +331,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two po
 
 3. Build the firmware as described above.
 
-4. With the DIP switches still in the flashing position, connect the board's 12 V supply and turn on its power switch before uploading. Keep the USB cable connected. The [OnStep Group flashing report](https://onstep.groups.io/g/main/message/58893) describes using USB and 12 V power during flashing; confirm the correct supply for your board revision.
+4. With the DIP switches still in the flashing position, reconnect USB and the board's 12 V supply, then turn on its power switch before uploading. Leave both connected during the upload. The [OnStep Group flashing report](https://onstep.groups.io/g/main/message/58893) also describes using USB and 12 V power during flashing.
 
 5. Build and upload with the same helper, replacing `COMx` with your board's port:
 
@@ -355,7 +355,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two po
 
 ## ESP12 / ESP-12F flashing references
 
-The owner identifies the following two photos as **potential flashing states for the ESP12 (ESP-12F / ESP8266)**. Both show the JUWEI17 DIP-switch bank, not a USB adapter. Neither photo shows ESP32 flashing mode or normal run mode.
+The following two photos show **potential flashing states for the ESP12 (ESP-12F / ESP8266)** on the JUWEI17 DIP-switch bank.
 
 ### Potential ESP12 flashing state A
 
