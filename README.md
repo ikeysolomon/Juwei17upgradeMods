@@ -1,6 +1,12 @@
 # JUWEI17 OnStepX 10.28x Firmware
 
-This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: TMC2209 UART control, FRAM, 400-step motors, shorter belts, and a lower-profile RA brake. It includes the firmware source and a Windows build/upload helper, based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`. The wiring and codebase refer to v1 of the Juwei17 PCB rather than the newer Triton Goto collaboration version of the PCB.
+This repository documents a modified JUWEI17 v1 mount running OnStepX 10.28x. It contains the customised firmware, hardware modification details, wiring references, build and upload tools, and commissioning procedures used for this upgrade.
+
+The documented modifications include TMC2209 UART control, FRAM-based settings storage, 400-step motors, shorter drive belts and a lower-profile RA brake.
+
+The guide is based on a working, physically modified mount. Photographs, firmware configuration and supporting references document the installation, with uncertain or unverified hardware connections identified separately. The firmware source is based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`.
+
+**Board compatibility:** these instructions apply to the original JUWEI17 v1 PCB, not the newer Triton Goto collaboration board.
 
 > **Before moving the mount:** this setup uses `7184.222` steps per degree on both axes. Uploading firmware does not replace existing runtime settings. Follow the [FRAM procedure](#fram), restart the controller, and check the saved settings again before testing motion.
 
@@ -174,7 +180,9 @@ If an axis read still returns a bare `0` after the first restart, check for disa
 
 ## 400-step motors
 
-The existing 200 step motors have been upgraded with higher quality 400 step motors. For this the below Moons Industries NEMA17 units with 400 full steps per revolution (0.9 degrees per step) were chosen:
+The original 200-step motors were replaced with higher-quality Moons Industries NEMA17 motors providing 400 full steps per revolution (0.9° per step).
+
+The following motors were selected for the respective axes:
 
 - **RA:** [MS17HA2P4150-M](https://www.moonsindustries.com/p/nema-17-high-precision-hybrid-stepper-motors/ms17ha2p4150-m-000004611110027530), the double-shaft version. The upper shaft engages the brake mounted above the motor.
 - **DEC:** [MS17HA2P4150](https://www.moonsindustries.com/p/nema-17-high-precision-hybrid-stepper-motors/ms17ha2p4150-000004611110015918), the single-shaft version.
@@ -223,11 +231,13 @@ Confirm belt routing, tooth profile, and tension after installation; avoid over-
 
 ## Shorter height profile 12 V RA brake
 
-A square 42 mm, 12 V electromagnetic spring brake from [AliExpress](https://www.aliexpress.com/item/1005009190233217.html?spm=a2g0o.order_list.order_list_main.246.4f391802YLqfFH) fits the RA axis with a lower height profile. With this brake, the motor can be removed without stripping the whole mount; the original brake obstructed removal from the motor cavity.
+A square 42 mm, 12 V electromagnetic spring-applied, electrically released brake from [AliExpress](https://www.aliexpress.com/item/1005009190233217.html?spm=a2g0o.order_list.order_list_main.246.4f391802YLqfFH) fits the RA axis with a lower height profile. With this brake, the motor can be removed without stripping the whole mount; the original brake obstructed removal from the motor cavity.
 
 ### Brake operation and foam insert
 
-The new lower profile RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **power on**, the plates separate, allowing the foam and shaft to rotate freely.
+The brake is spring-applied and electrically released. When power is removed, the spring mechanism clamps the braking surfaces. Applying 12 V energises the electromagnet, releasing the brake and allowing the motor shaft to rotate.
+
+The new lower-profile RA brake uses a foam disc sandwiched between two compression plates. With **power off**, the plates clamp the foam, holding the motor shaft in place. With **12 V applied**, the plates separate, allowing the foam and shaft to rotate freely.
 
 A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
 
@@ -239,7 +249,7 @@ A nut that does not sit flat can make the foam wobble as it rotates. This uneven
 
 ### Replacement brake details
 
-The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. Select the **12 V XM-42**, a metal-bodied square DC electromagnetic **static brake** for 42 mm motors.
+The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. Select the **12 V XM-42**, a metal-bodied square DC electromagnetic spring-applied, electrically released brake for 42 mm motors, advertised as a **static brake**.
 
 | Detail | Seller's advertised information |
 | --- | --- |
@@ -252,7 +262,7 @@ The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store*
 
 Check the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
 
-Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Check the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before ordering.
+Search terms: **XM-42 12 V 42 mm square electromagnetic spring-applied, electrically released brake, 31 mm mounting centres**. Check the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before ordering.
 
 ### Brake connector pigtail
 
@@ -330,10 +340,10 @@ These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32
 | --- | --- | --- | --- | --- | --- | --- |
 | **Normal run mode** (owner-confirmed) | ON | ON | ON | ON | OFF | OFF |
 | **ESP32 flashing** (owner-confirmed) | ON | ON | ON | OFF | OFF | OFF |
-| **ESP12 flashing: potential state A** (reference photo) | OFF | OFF | OFF | ON | ON | ON |
-| **ESP12 flashing: potential state B** (reference photo) | OFF | OFF | ON | ON | ON | ON |
+| **ESP12 reference A (unverified)** | OFF | OFF | OFF | ON | ON | ON |
+| **ESP12 reference B (unverified)** | OFF | OFF | ON | ON | ON | ON |
 
-Only **switch 4** changes between normal run mode and ESP32 flashing. The two potential ESP12 states differ only at **switch 3**; neither is a normal operating state. See the [ESP12 reference photos and qualifications](#esp12--esp-12f-flashing-references) below.
+Only **switch 4** changes between normal run mode and ESP32 flashing. The two unverified ESP12 references differ only at **switch 3**; neither matches normal run mode. Do not select either configuration based solely on this guide. See the [ESP12 reference photos and qualifications](#esp12--esp-12f-flashing-references) below.
 
 **GPIO0 has two roles:** the ESP32 samples it at reset to select normal flash boot (HIGH) or serial download (LOW); after startup, OnStepX uses it as the RA direction output. A LOW direction signal during operation does not itself select download mode. The photos confirm switch 4's positions, but **its electrical connection to GPIO0 is not verified**. Do not equate switch ON/OFF with GPIO HIGH/LOW. See the [source explanation and switch-4 verification procedure](docs/juwei17-schematic.md#gpio0-ra-direction-and-switch-4).
 
@@ -376,23 +386,27 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two po
 
 The **ESP12 is the separate Wi-Fi module**, with its own firmware. The ESP32 upload procedure above does not update it. This section provides **DIP-switch photo references only**, not a complete ESP12 firmware-update procedure.
 
-The following two photos show **potential flashing states for the ESP12 (ESP-12F / ESP8266)** on the JUWEI17 DIP-switch bank.
+### Unverified ESP12 flashing references
 
-### Potential ESP12 flashing state A
+The following photographs document two possible switch configurations found in the available references. Neither configuration has been electrically verified on this JUWEI17 v1 board, and this repository does not establish which configuration is required to enter ESP12 programming mode.
 
-![Potential ESP12 flashing state A: switches 1–3 OFF, 4–6 ON](assets/juwei17-v1-esp12-flash-potential-a-123-off-456-on.jpg)
+These photographs are provided for reference only. **Do not select either configuration based solely on this guide.**
 
-*State A: 1–3 OFF, 4–6 ON. A potential ESP12 flashing configuration, not normal operation.*
+### ESP12 reference A (unverified)
 
-### Potential ESP12 flashing state B
+![ESP12 reference A (unverified): switches 1–3 OFF, 4–6 ON](assets/juwei17-v1-esp12-flash-potential-a-123-off-456-on.jpg)
 
-![Potential ESP12 flashing state B: switches 1–2 OFF, 3–6 ON](assets/juwei17-v1-esp12-flash-potential-b-12-off-3456-on.jpg)
+*Reference A (unverified): 1–3 OFF, 4–6 ON. This photograph does not establish an ESP12 programming configuration.*
 
-*State B: 1–2 OFF, 3–6 ON. The only difference from state A is switch 3 being ON. This is another potential ESP12 flashing configuration, not normal operation.*
+### ESP12 reference B (unverified)
 
-These references do not establish which potential state is required for a particular board or flashing method; confirm that against the board documentation before use. Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low; it does not define the JUWEI17 DIP mapping. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) also discusses ESP8266 flashing, but expresses uncertainty about a switch requirement and is not confirmation of these two states.
+![ESP12 reference B (unverified): switches 1–2 OFF, 3–6 ON](assets/juwei17-v1-esp12-flash-potential-b-12-off-3456-on.jpg)
 
-**After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on. Do not leave either potential ESP12 flashing state selected for operation.** The ESP32 build/upload helper above is not an ESP12 firmware flashing procedure.
+*Reference B (unverified): 1–2 OFF, 3–6 ON. The only difference from reference A is switch 3 being ON. This photograph does not establish an ESP12 programming configuration.*
+
+Confirm any programming configuration against verified board documentation and electrical checks before use. Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low; it does not define the JUWEI17 DIP mapping. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) also discusses ESP8266 flashing, but expresses uncertainty about a switch requirement and is not confirmation of these two configurations.
+
+**After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on. Do not leave either unverified reference configuration selected for operation.** The ESP32 build/upload helper above is not an ESP12 firmware flashing procedure.
 
 ## Source layout
 
