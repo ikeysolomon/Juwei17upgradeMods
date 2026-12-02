@@ -8,6 +8,7 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 
 - [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
 - [TMC2209 hardware UART](#tmc2209-hardware-uart)
+  - [Module pin cuts (both axes)](#module-pin-cuts-both-axes)
   - [Checking UART communication](#checking-uart-communication)
 - [FRAM](#fram)
   - [Set, restart, then verify](#set-restart-then-verify)
@@ -67,9 +68,25 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
-**Driver-pad bridges:** the photos support solder joining the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. A bridge can also connect both underlying socket contacts, so check for a hidden TX-to-bus bypass before assuming the sleeved resistor provides isolation. See the [photo assessment and power-off checks](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses); this documents the photographed modification, not a recommendation to bridge every TMC2209 module.
+**Driver-pad bridges:** the photos support solder joining the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. In this build, the MS1-through-CLK header pins were also cut on both modules as described below, isolating those positions from the sockets. Verify that no remaining pin stub contacts its socket and check for any other hidden TX-to-bus bypass before assuming the sleeved resistor provides isolation. See the [photo assessment and power-off checks](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses); this documents the photographed modification, not a recommendation to bridge every TMC2209 module.
 
 **1 kΩ is a well-supported nominal value for this standard UART arrangement**, not just a guess from the photo: [OnStepX's UART documentation](https://onstep.groups.io/g/main/wiki/29975), an [ESP32-C3 curtain controller](https://github.com/Bri-J-C/CurtainController_TMC2209#tmc2209-uart-wiring), and an [ESPHome TMC2209 implementation](https://github.com/slimcdk/esphome-custom-components/blob/master/esphome/components/tmc2209/README.md#configuration-of-uart-bus) all specify it. The resistor lets the driver pull the shared line low to reply while ESP32 TX idles high. This supports the **design value**, but does not establish the value or hidden wiring under this board's sleeve. See the [corroboration and BTT module qualification](docs/juwei17-schematic.md#uart-resistor-corroboration) before treating an external resistor as necessary on a particular module/pad.
+
+### Module pin cuts (both axes)
+
+As part of the UART modification, the pins from **MS1 down to CLK, inclusive**, were cut on **both BTT TMC2209 V1.3 modules (RA and DEC)**. This is a group of **five consecutive pins on one side only: MS1, MS2, RX, TX, and CLK**. EN, STEP, and DIR on that same side were retained, as was the entire opposite row of motor-output and supply pins.
+
+![BTT TMC2209 V1.3 pin-cut diagram: cut MS1, MS2, RX, TX and CLK on both modules; retain all other header pins](assets/juwei17-tmc2209-pin-cuts.svg)
+
+*Label-side view, matching the supplied pin-label reference with EN at the upper left and DIR at the lower left. Red crosses identify the five pins to cut on each module; they do not mean removing the PCB pads or cutting tracks. Orient by the printed labels, not by the installed module's camera angle.*
+
+![Removed TMC2209 module after its header pins were cut](assets/juwei17-tmc2209-pins-cut.jpg)
+
+*The clearest supplied after-cut photo: the removed module viewed edge-on, without the installed wiring obscuring the shortened pins. The photo records the completed modification; use the labeled diagram rather than counting visible pins in this oblique view. The same cuts were made on both modules.*
+
+The cuts disconnect the five module header positions from the JUWEI17 socket contacts; the module pads remain available for the external UART wiring and address strap. Cutting MS1/MS2 does **not** by itself establish different UART addresses: check the chip-level states in the [address table](#driver-addresses-and-board-revisions), including the module's onboard pulls and the DEC MS1-to-logic-supply strap.
+
+Disconnect **USB and motor power** before removing or modifying either module. Verify that each cut pin no longer reaches its socket contact, that no loose metal or solder bridges adjacent pads, and that EN, STEP, DIR, and the opposite row remain intact. These cuts document this particular BTT V1.3 installation, not a universal modification for other TMC2209 revisions.
 
 ### Replacement heatsink details
 

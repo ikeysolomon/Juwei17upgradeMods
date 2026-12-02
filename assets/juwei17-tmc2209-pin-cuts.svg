@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="850" viewBox="0 0 1000 850" role="img" aria-labelledby="title desc">
+  <title id="title">BTT TMC2209 V1.3 header pins to cut on both JUWEI17 modules</title>
+  <desc id="desc">Label-side view with EN at the top left. Cut the five consecutive left-side pins MS1, MS2, RX, TX and CLK. Retain EN, STEP and DIR and all eight pins on the opposite motor and supply side. Apply to both RA and DEC modules. Crosses indicate cut header pins, not removed pads or cut PCB tracks.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #1b2430; font-size: 22px; }
+    .title { font-size: 28px; font-weight: bold; }
+    .small { font-size: 18px; }
+    .label { font-weight: bold; }
+    .cut { fill: #a52222; font-weight: bold; }
+    .keep { fill: #14633c; font-weight: bold; }
+    .pin { fill: #e4e7eb; stroke: #52606d; stroke-width: 2; }
+    .cross { fill: none; stroke: #a52222; stroke-width: 5; stroke-linecap: round; }
+  </style>
+  <rect width="1000" height="850" fill="#fff"/>
+  <text x="500" y="44" text-anchor="middle" class="title">TMC2209 pin cuts - BOTH modules (RA + DEC)</text>
+  <text x="500" y="78" text-anchor="middle" class="small">BTT V1.3 label-side view - orient by the printed pin labels</text>
+  <rect x="270" y="114" width="460" height="550" rx="12" fill="#e9f3ec" stroke="#48785c" stroke-width="3"/>
+  <rect x="420" y="150" width="160" height="74" rx="6" fill="#dfe4e8" stroke="#73808c" stroke-width="2"/>
+  <circle cx="500" cy="187" r="22" fill="#b9c3cc" stroke="#73808c" stroke-width="2"/>
+  <text x="500" y="256" text-anchor="middle" class="small">adjustment potentiometer</text>
+  <rect x="421" y="286" width="158" height="245" rx="8" fill="#c4d3c7"/>
+  <text x="500" y="384" text-anchor="middle" class="label">BTT</text>
+  <text x="500" y="416" text-anchor="middle" class="label">TMC2209</text>
+  <text x="500" y="448" text-anchor="middle">V1.3</text>
+  <rect x="278" y="198" width="120" height="319" rx="10" fill="#fff0f0" stroke="#a52222" stroke-width="2" stroke-dasharray="7 5"/>
+  <g class="pin">
+    <circle cx="300" cy="160" r="12"/><circle cx="300" cy="226" r="12"/>
+    <circle cx="300" cy="292" r="12"/><circle cx="300" cy="358" r="12"/>
+    <circle cx="300" cy="424" r="12"/><circle cx="300" cy="490" r="12"/>
+    <circle cx="300" cy="556" r="12"/><circle cx="300" cy="622" r="12"/>
+    <circle cx="700" cy="160" r="12"/><circle cx="700" cy="226" r="12"/>
+    <circle cx="700" cy="292" r="12"/><circle cx="700" cy="358" r="12"/>
+    <circle cx="700" cy="424" r="12"/><circle cx="700" cy="490" r="12"/>
+    <circle cx="700" cy="556" r="12"/><circle cx="700" cy="622" r="12"/>
+  </g>
+  <g class="label">
+    <text x="328" y="168">EN</text><text x="328" y="234">MS1</text>
+    <text x="328" y="300">MS2</text><text x="328" y="366">RX</text>
+    <text x="328" y="432">TX</text><text x="328" y="498">CLK</text>
+    <text x="328" y="564">STEP</text><text x="328" y="630">DIR</text>
+    <text x="672" y="168" text-anchor="end">VM</text>
+    <text x="672" y="234" text-anchor="end">GND</text>
+    <text x="672" y="300" text-anchor="end">A2</text>
+    <text x="672" y="366" text-anchor="end">A1</text>
+    <text x="672" y="432" text-anchor="end">B1</text>
+    <text x="672" y="498" text-anchor="end">B2</text>
+    <text x="672" y="564" text-anchor="end">VIO</text>
+    <text x="672" y="630" text-anchor="end">GND</text>
+  </g>
+  <g class="cross">
+    <path d="M289 215 L311 237 M289 237 L311 215"/>
+    <path d="M289 281 L311 303 M289 303 L311 281"/>
+    <path d="M289 347 L311 369 M289 369 L311 347"/>
+    <path d="M289 413 L311 435 M289 435 L311 413"/>
+    <path d="M289 479 L311 501 M289 501 L311 479"/>
+  </g>
+  <text x="244" y="168" text-anchor="end" class="keep">KEEP</text>
+  <text x="244" y="564" text-anchor="end" class="keep">KEEP</text>
+  <text x="244" y="630" text-anchor="end" class="keep">KEEP</text>
+  <path d="M259 214 H247 V502 H259 M247 358 H212" fill="none" stroke="#a52222" stroke-width="3"/>
+  <text x="195" y="336" text-anchor="end" class="cut">CUT 5 PINS</text>
+  <text x="195" y="367" text-anchor="end" class="small">MS1 through CLK</text>
+  <text x="195" y="396" text-anchor="end" class="small">inclusive</text>
+  <path d="M744 148 H758 V634 H744" fill="none" stroke="#14633c" stroke-width="3"/>
+  <text x="780" y="365" class="keep">KEEP ALL 8</text>
+  <text x="780" y="396" class="small">Motor outputs</text>
+  <text x="780" y="425" class="small">and supplies</text>
+  <text x="500" y="704" text-anchor="middle" class="cut">Cut header pins only - leave PCB pads and tracks intact.</text>
+  <text x="500" y="738" text-anchor="middle" class="small">Cut positions must no longer contact the underlying socket.</text>
+  <text x="500" y="772" text-anchor="middle" class="small">Disconnect USB and motor power before working on either module.</text>
+  <text x="500" y="814" text-anchor="middle" class="small">This build only: verify your module revision, UART wiring and address straps.</text>
+</svg>
