@@ -19,7 +19,9 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 - [Shorter height profile 12 V RA brake](#shorter-height-profile-12-v-ra-brake)
   - [Brake connector pigtail](#brake-connector-pigtail)
 - [Build](#build)
+- [DIP-switch modes](#dip-switch-modes)
 - [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32)
+- [ESP12 / ESP-12F flashing references](#esp12--esp-12f-flashing-references)
 - [Source layout](#source-layout)
 - [License and attribution](#license-and-attribution)
 
@@ -303,14 +305,29 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-es
 
 These use a mock CLI to check configuration selection, upload arguments, and failure handling. They do not validate the firmware or hardware.
 
+## DIP-switch modes
+
+These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32/ESP8266 settings or other board revisions. Orient the bank with the printed `ON` label above it and switches **1–6 left to right**. **ON is toward the printed `ON` label (up in these photos); OFF is away from it.**
+
+| Mode | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Normal run mode** (owner-confirmed) | ON | ON | ON | ON | OFF | OFF |
+| **ESP32 flashing** (owner-confirmed) | ON | ON | ON | OFF | OFF | OFF |
+| **ESP12 flashing: potential state A** (reference photo) | OFF | OFF | OFF | ON | ON | ON |
+| **ESP12 flashing: potential state B** (reference photo) | OFF | OFF | ON | ON | ON | ON |
+
+Only **switch 4** changes between normal run mode and ESP32 flashing. The two potential ESP12 states differ only at **switch 3**; neither is a normal operating state. See the [ESP12 reference photos and qualifications](#esp12--esp-12f-flashing-references) below.
+
+**After flashing either processor, power off, restore normal run mode (1–4 ON, 5–6 OFF), then power back on for operation.** Disconnect USB and the 12 V supply before changing DIP switches.
+
 ## Flashing the JUWEI17 ESP32
 
 1. Connect the JUWEI17 board to the computer with a data-capable USB cable and identify its serial port in Device Manager.
 2. Power off the board before changing the DIP switches. Set the switch block to the ESP32 flashing position shown below. Only use this switch arrangement when the board and switch labels match the photo.
 
-	With the printed `ON` label above the six-switch bank and switches numbered 1–6 left to right, the supplied flashing photo shows **1–2 OFF and 3–6 ON**. The normal run photo shows **1–3 OFF and 4–6 ON**. These are JUWEI-17 board-specific positions, not generic ESP32 settings; confirm the switch numbering and `ON` orientation on your board before changing them. The [OnStep Group flashing report](https://onstep.groups.io/g/main/message/58893) also describes switches 3–6 ON, but its author is unsure whether switch 3 is required. Espressif's [ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the chip-level requirement: GPIO0 must be low during reset to enter the serial bootloader. It does not define the JUWEI-17 DIP mapping.
+	Set **1–3 ON and 4–6 OFF**, as confirmed by the owner and shown in this photo. See the [mode table](#dip-switch-modes) for orientation. Espressif's [ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the chip-level requirement: GPIO0 must be low during reset to enter the serial bootloader. It does not define the JUWEI17 DIP mapping.
 
-	![JUWEI17 DIP-switch setting for ESP32 flashing](assets/flashing-esp32-dipswitch.jpg)
+	![ESP32 flashing mode: switches 1–3 ON, 4–6 OFF](assets/juwei17-v1-esp32-flash-123-on-456-off.jpg)
 
 3. Build the firmware as described above.
 
@@ -330,17 +347,31 @@ These use a mock CLI to check configuration selection, upload arguments, and fai
 
 	This recompiles before uploading, uses the selected CLI and configuration for both steps, and uploads at 115200 baud. A compile failure stops the upload; an upload failure is returned as a nonzero exit code.
 
-6. Wait for the upload to finish successfully. Power off the board, return the DIP switches to the normal run position shown below, then power the board back on.
+6. Wait for the upload to finish successfully. Power off and disconnect USB and the 12 V supply. Return the DIP switches to **normal run mode: 1–4 ON, 5–6 OFF**, as shown below, then reconnect and power the board back on.
 
-	![JUWEI17 DIP-switch setting for normal run mode](assets/juwei17-run-mode-dipswitch.jpg)
+	![Normal run mode: switches 1–4 ON, 5–6 OFF](assets/juwei17-v1-normal-run-1234-on-56-off.jpg)
 
 7. Reconnect with your mount-control software and query `:GVN#`. A successful upload does not prove the application booted or that the saved settings are right. Follow the [FRAM procedure](#fram) and UART checks before moving the mount.
 
-The next two supplied images are the separate ESP-12F/ESP8266 references: one shows its flashing setup, and the other the USB-to-ESP-12F adapter. They are not for flashing the JUWEI17 ESP32. Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) describes a JUWEI-17 ESP8266 DIP setting but is explicitly uncertain about whether switch 4 is required; treat those switch positions as unverified unless confirmed against the board documentation.
+## ESP12 / ESP-12F flashing references
 
-![ESP-12F flashing setup reference](assets/esp12f-flashing-reference.jpg)
+The owner identifies the following two photos as **potential flashing states for the ESP12 (ESP-12F / ESP8266)**. Both show the JUWEI17 DIP-switch bank, not a USB adapter. Neither photo shows ESP32 flashing mode or normal run mode.
 
-![USB-to-ESP-12F adapter reference](assets/usb-to-esp12f-reference.jpg)
+### Potential ESP12 flashing state A
+
+![Potential ESP12 flashing state A: switches 1–3 OFF, 4–6 ON](assets/juwei17-v1-esp12-flash-potential-a-123-off-456-on.jpg)
+
+*State A: 1–3 OFF, 4–6 ON. A potential ESP12 flashing configuration, not normal operation.*
+
+### Potential ESP12 flashing state B
+
+![Potential ESP12 flashing state B: switches 1–2 OFF, 3–6 ON](assets/juwei17-v1-esp12-flash-potential-b-12-off-3456-on.jpg)
+
+*State B: 1–2 OFF, 3–6 ON. The only difference from state A is switch 3 being ON. This is another potential ESP12 flashing configuration, not normal operation.*
+
+These references do not establish which potential state is required for a particular board or flashing method; confirm that against the board documentation before use. Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low; it does not define the JUWEI17 DIP mapping. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) also discusses ESP8266 flashing, but expresses uncertainty about a switch requirement and is not confirmation of these two states.
+
+**After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on. Do not leave either potential ESP12 flashing state selected for operation.** The ESP32 build/upload helper above is not an ESP12 firmware flashing procedure.
 
 ## Source layout
 
