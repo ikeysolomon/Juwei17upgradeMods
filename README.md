@@ -150,21 +150,19 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 
 1. Stop tracking and slewing, unload the mount, and keep it stationary. Query `:GVN#` and confirm the expected firmware version. Record existing axis settings before changing them, especially direction and travel limits.
 2. Send `:SXAC,0#` to enable runtime axis settings. Expect `1` for success; `0` is failure. Restart the controller and reconnect before proceeding, so any pending revert/default settings are handled during initialization. Keep the drivers powered whenever the controller starts.
-3. Read the parameters in the table below for both axes **before writing anything**. Each read returns `value,min,max,type,name#`; compare the **first field**, not the whole reply, with the target. The last field is a name token such as `$8`, not necessarily an English label. Match it against the table's expected token. **If any token differs, or a read returns a bare `0` or no response, stop without writing:** the running firmware may use a different parameter layout.
+3. Read the parameters in the table below for both axes. Each read returns `value,min,max,type,name#`; compare the **first field**, not the whole reply, with the target. A bare `0` or missing response is not a valid parameter readback. Check the returned name too, and stop if it does not match the intended setting.
 4. Write any values that differ, using `:SXA1,p,value#` for RA and `:SXA2,p,value#` for DEC. Each write must return `1`. For example, send `:SXA1,1,7184.222#` and `:SXA2,1,7184.222#` to set the axis scales. Use the same format for microsteps and currents in the table.
 
    Choose the write order from the old values: tracking microsteps must stay at least as large as goto microsteps, and hold current must not exceed run current. Lower goto microsteps before lowering tracking microsteps if needed. Lower hold current before lowering run current, or raise run current before raising hold current. Do not continue past a rejected write.
 
-| Parameter `p` | Setting | Target for both axes | Expected name token | RA read | DEC read |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Steps per degree | 7184.222 | `$1` | `:GXA1,1#` | `:GXA2,1#` |
-| 5 | Tracking microsteps | 16 | `$8` | `:GXA1,5#` | `:GXA2,5#` |
-| 6 | Goto microsteps | 16 | `$9` | `:GXA1,6#` | `:GXA2,6#` |
-| 7 | Hold current setting (mA) | 500 | `$12` | `:GXA1,7#` | `:GXA2,7#` |
-| 8 | Run current setting (mA) | 1200 | `$13` | `:GXA1,8#` | `:GXA2,8#` |
-| 9 | Goto current setting (mA) | 1200 | `$14` | `:GXA1,9#` | `:GXA2,9#` |
-
-These are command parameter numbers for the **source checked into this repository**, not the numbers inside the `$...` name tokens. [Axis::getParameter()](firmware/OnStepX/src/lib/axis/Axis.cpp#L204) reserves 1–3 for axis settings. [StepDirMotor::getParameter()](firmware/OnStepX/src/lib/axis/motor/stepDir/StepDir.h#L56) then includes the motor's [Reverse parameter](firmware/OnStepX/src/lib/axis/motor/Motor.h#L214) at command parameter 4. The [TMC driver parameter array](firmware/OnStepX/src/lib/axis/motor/stepDir/tmc/TmcStepDirDriverNSG.h) places microsteps at 5–6, currents at 7–9, and decay modes at **10–11**. [Drivers.h](firmware/OnStepX/src/lib/axis/motor/Drivers.h) defines the name tokens. Do not copy parameter numbers from another OnStepX revision or driver layout.
+| Parameter `p` | Setting | Target for both axes | RA read | DEC read |
+| --- | --- | --- | --- | --- |
+| 1 | Steps per degree | 7184.222 | `:GXA1,1#` | `:GXA2,1#` |
+| 5 | Tracking microsteps | 16 | `:GXA1,5#` | `:GXA2,5#` |
+| 6 | Goto microsteps | 16 | `:GXA1,6#` | `:GXA2,6#` |
+| 7 | Hold current setting (mA) | 500 | `:GXA1,7#` | `:GXA2,7#` |
+| 8 | Run current setting (mA) | 1200 | `:GXA1,8#` | `:GXA2,8#` |
+| 9 | Goto current setting (mA) | 1200 | `:GXA1,9#` | `:GXA2,9#` |
 
 `OFF` goto overrides in Config.h resolve to the tracking microsteps and run current when defaults are loaded. Existing FRAM overrides do not automatically follow a later change to those values, so check the goto parameters explicitly.
 
