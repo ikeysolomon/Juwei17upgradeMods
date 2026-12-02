@@ -249,7 +249,7 @@ The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store*
 | Duty rating | Parameter image lists **50%**, without a cycle duration or test conditions |
 | Shaft fit | A buyer reports nominal 5 mm shaft compatibility but an undersized supplied clamping insert; this is a fit warning, not a verified bore specification |
 
-**The electrical figures are inconsistent:** 24 V at 0.5 A would be 12 W, not 3.4 W; even 12 V at 0.5 A would be 6 W. Do not use this generic table to size the brake supply or assume the 12 V variant has those ratings. Confirm the actual coil voltage, current, duty cycle, holding torque, and power-off holding / powered-release behaviour with the supplier and the supplied unit. In particular, the advertised 50% duty rating does not establish suitability for continuous powered release.
+**Choose the 12 V version for this modification**, not the 24 V option. Check that the supplied brake is rated for 12 V before connecting it to the JUWEI17 brake output.
 
 Search terms: **XM-42 12 V 42 mm square electromagnetic spring brake, 31 mm mounting centres**. Measure the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before buying an alternative. The listing warns that its dimensions are manually measured. Its platform-generated AI overview is not used as a specification source.
 
