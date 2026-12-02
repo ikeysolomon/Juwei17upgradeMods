@@ -19,6 +19,7 @@ This is the OnStepX 10.28x setup used for the JUWEI17 upgrades described below: 
 - [Shorter height profile 12 V RA brake](#shorter-height-profile-12-v-ra-brake)
   - [Brake connector pigtail](#brake-connector-pigtail)
 - [Build](#build)
+- [USB serial speeds](#usb-serial-speeds)
 - [DIP-switch modes](#dip-switch-modes)
 - [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32)
 - [ESP12 / ESP-12F flashing references](#esp12--esp-12f-flashing-references)
@@ -266,6 +267,8 @@ The XM-42 brake's own lead is just two bare wires with no connector, so it canno
 
 ## Build
 
+**Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
+
 The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
 
 - Arduino CLI **1.3.1**.
@@ -304,6 +307,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-es
 ```
 
 These use a mock CLI to check configuration selection, upload arguments, and failure handling. They do not validate the firmware or hardware.
+
+## USB serial speeds
+
+The three USB serial speeds serve different purposes:
+
+| Purpose | Baud rate | When to use it |
+| --- | --- | --- |
+| Normal OnStep commands | **9600** | Mount-control software or a serial terminal, with `DEBUG OFF` and normal run DIP settings. This is the default in this configuration. |
+| ESP32 firmware upload | **115200** | Set automatically by the build/upload helper while the board is in ESP32 flashing mode. It is not the normal command-port speed. |
+| Diagnostic logging | **230400** | Serial terminal capturing logs from a diagnostic build with `DEBUG` enabled. Do not use the same port for normal mount commands during diagnostics. |
+
+A terminal set to the wrong speed can show garbled text or no readable response, making a working controller appear unresponsive. After uploading, return to normal run DIP settings and use **9600 baud** for commands with `DEBUG OFF`. If you change the configured command or debug baud rate, use that value instead.
 
 ## DIP-switch modes
 
@@ -354,6 +369,8 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two po
 7. Reconnect with your mount-control software and query `:GVN#`. A successful upload does not prove the application booted or that the saved settings are right. Follow the [FRAM procedure](#fram) and UART checks before moving the mount.
 
 ## ESP12 / ESP-12F flashing references
+
+The **ESP12 is the separate Wi-Fi module**, with its own firmware. The ESP32 upload procedure above does not update it. This section provides **DIP-switch photo references only**, not a complete ESP12 firmware-update procedure.
 
 The following two photos show **potential flashing states for the ESP12 (ESP-12F / ESP8266)** on the JUWEI17 DIP-switch bank.
 
