@@ -107,11 +107,17 @@ exit 0
     $missingImageDirectory = Join-Path $testRoot "output without binary"
     $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a binary must not upload."
+
+    $staleImage = Join-Path $missingImageDirectory "OnStepX.ino.bin"
+    Set-Content -LiteralPath $staleImage -Value "stale firmware"
+    $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
+    Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a new binary must not upload a stale image."
+    Assert-True (!(Test-Path -LiteralPath $staleImage)) "The stale binary was not removed."
     $env:JUWEI_TEST_SKIP_BINARY = ""
 
     $calls = @(Invoke-Helper -Options @("-ConfigFile", (Join-Path $testRoot "missing.yaml")) -ExpectedExit 1)
     Assert-True ($calls.Count -eq 0) "Missing configuration must fail before invoking the CLI."
-    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, and missing configuration."
+    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, stale binary, and missing configuration."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {

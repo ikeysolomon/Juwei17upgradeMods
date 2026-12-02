@@ -46,14 +46,18 @@ if (![string]::IsNullOrWhiteSpace($ConfigFile)) {
     $configArguments = @("--config-file", (Resolve-Path -LiteralPath $ConfigFile).Path)
 }
 
+$image = Join-Path $OutputDirectory "OnStepX.ino.bin"
+if (Test-Path -LiteralPath $image -PathType Leaf) {
+    Remove-Item -LiteralPath $image -Force
+}
+
 $arguments = @("compile") + $configArguments + @("--fqbn", $fqbn, "--output-dir", $OutputDirectory, $firmware)
 & $CliPath @arguments
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$image = Join-Path $OutputDirectory "OnStepX.ino.bin"
-if (!(Test-Path $image)) {
+if (!(Test-Path -LiteralPath $image -PathType Leaf)) {
     throw "Build completed without producing $image"
 }
 
