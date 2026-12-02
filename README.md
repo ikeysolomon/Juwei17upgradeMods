@@ -193,7 +193,7 @@ If an axis read still returns a bare `0` after the first restart, check for disa
 
 ## 400-step motors
 
-The original 200-step motors were replaced with higher-quality Moons Industries NEMA17 motors providing 400 full steps per revolution (0.9° per step).
+The original 200-step motors were replaced with higher-quality Moons Industries NEMA17 motors providing 400 full steps per revolution (0.9° per step). Compared with the original 1.8° motors, this doubles the nominal positioning resolution. With the same gearing and microstep setting, each commanded increment covers half the angular distance, halving the maximum rounding error between a desired position and the nearest commanded position. This allows finer positioning corrections, but does not guarantee a corresponding reduction in actual tracking error, which also depends on motor accuracy, microstep behaviour and the mechanical drive.
 
 The following motors were selected for the respective axes:
 
@@ -277,7 +277,9 @@ Search terms: **XM-42 12 V 42 mm square electromagnetic spring-applied, electric
 
 ### Brake connector pigtail
 
-The XM-42 brake's own lead is just two bare wires with no connector, so it cannot plug into the Juwei's female brake port. To reuse that port, splice a single-ended 2-pin pigtail with a **male (pin-header-type) plug** onto the brake's two bare wires. A suitable part is the eBay listing "XH2.54mm Female Male Single End Electronics Wire Connector Plug Cable 2-12 Pole" from seller **HomeDIYer-Fastener US**, priced USD 5.15-39.38 depending on variant. Select the **XH2.54-2P Male, 10 cm** variant (red and black wires), which is one connector with bare wire ends. Search terms: **XH2.54 2P male single end 10cm**.
+The XM-42 brake has two bare wires and no connector. To connect it to the JUWEI17 brake port, use an **XH2.54-2P male, single-ended 10 cm pigtail**. The required connector has two pins at **2.54 mm pitch**, with bare wires at the other end. Check the selected variant and compatibility with the existing port before ordering.
+
+**Listing reference:** the eBay listing "XH2.54mm Female Male Single End Electronics Wire Connector Plug Cable 2-12 Pole" from **HomeDIYer-Fastener US** is one source for this part. The selected variant is **XH2.54-2P Male, 10 cm** (red and black wires); the listing price range was USD 5.15-39.38 depending on variant. Search terms: **XH2.54 2P male single end 10cm**.
 
 <p align="center"><img src="assets/xh254-2p-male-pigtail-cropped.png" alt="XH2.54-2P male 10 cm single-ended pigtail from the eBay listing" width="400"></p>
 
@@ -395,7 +397,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 
 ## ESP12 / ESP-12F flashing references
 
-The **ESP12 is the separate Wi-Fi module**, with its own firmware. The ESP32 upload procedure above does not update it. This section provides **DIP-switch photo references only**, not a complete ESP12 firmware-update procedure.
+The **ESP12 is the separate Wi-Fi module**, with its own firmware. The ESP32 upload procedure above does not update it.
 
 ### Unverified ESP12 flashing references
 
@@ -407,17 +409,17 @@ These photographs are provided for reference only. **Do not select either config
 
 ![ESP12 reference A (unverified): switches 1–3 OFF, 4–6 ON](assets/juwei17-v1-esp12-flash-potential-a-123-off-456-on.jpg)
 
-*Reference A (unverified): 1–3 OFF, 4–6 ON. This photograph does not establish an ESP12 programming configuration.*
+*Reference A: 1–3 OFF, 4–6 ON.*
 
 ### ESP12 reference B (unverified)
 
 ![ESP12 reference B (unverified): switches 1–2 OFF, 3–6 ON](assets/juwei17-v1-esp12-flash-potential-b-12-off-3456-on.jpg)
 
-*Reference B (unverified): 1–2 OFF, 3–6 ON. The only difference from reference A is switch 3 being ON. This photograph does not establish an ESP12 programming configuration.*
+*Reference B: 1–2 OFF, 3–6 ON.*
 
-Confirm any programming configuration against verified board documentation and electrical checks before use. Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low; it does not define the JUWEI17 DIP mapping. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) also discusses ESP8266 flashing, but expresses uncertainty about a switch requirement and is not confirmation of these two configurations.
+Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html) says GPIO0 must be low on reset for serial programming, with GPIO2 high and GPIO15 low; it does not define the JUWEI17 DIP mapping. The [OnStep Group report](https://onstep.groups.io/g/main/message/58893) also discusses ESP8266 flashing, but expresses uncertainty about a switch requirement.
 
-**After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on. Do not leave either unverified reference configuration selected for operation.** The ESP32 build/upload helper above is not an ESP12 firmware flashing procedure.
+**After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on.**
 
 ## Source layout
 
