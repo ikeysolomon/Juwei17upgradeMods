@@ -80,7 +80,7 @@ As part of the UART modification, the pins from **MS1 down to CLK, inclusive**, 
 
 *Label-side view, matching the supplied pin-label reference with EN at the upper left and DIR at the lower left. Red crosses identify the five pins to cut on each module; they do not mean removing the PCB pads or cutting tracks. Orient by the printed labels, not by the installed module's camera angle.*
 
-![Installed TMC2209 module with shortened header pins, cropped from the supplied close-up](assets/juwei17-tmc2209-pins-cut.jpg)
+![Installed TMC2209 module with shortened header pins, cropped from the supplied close-up](assets/juwei17-tmc2209-installed-cut-pins-closeup.jpg)
 
 *Cropped from the supplied installed-module close-up to show the shortened header pins beside the heatsink and green UART wiring. Use the labeled diagram to identify the five cut positions; the pin labels are not readable in this oblique photo. The same cuts were made on both modules.*
 
