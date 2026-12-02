@@ -329,7 +329,7 @@ To check the helper without Arduino CLI or a connected mount, run the [regressio
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-esp32.Tests.ps1
 ```
 
-These use a mock CLI to check configuration selection, upload arguments, and failure handling, including refusing to upload when compilation succeeds without producing a binary, even if an old binary was present before the build. They do not validate the firmware or hardware.
+These use a mock CLI to check configuration selection, upload arguments, and failure handling, including refusing to upload when compilation succeeds without producing a binary, even if an old binary was present before the build. They also verify that a locked old binary stops the helper before compilation or upload. They do not validate the firmware or hardware.
 
 ## USB serial speeds
 

@@ -115,9 +115,20 @@ exit 0
     Assert-True (!(Test-Path -LiteralPath $staleImage)) "The stale binary was not removed."
     $env:JUWEI_TEST_SKIP_BINARY = ""
 
+    Set-Content -LiteralPath $staleImage -Value "stale firmware"
+    $lockedImage = [System.IO.File]::Open($staleImage, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+    try {
+        $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1)
+        Assert-True ($calls.Count -eq 0) "Failure to remove a locked binary must stop before compilation or upload."
+    }
+    finally {
+        $lockedImage.Dispose()
+    }
+    Assert-True ((Get-Content -LiteralPath $staleImage -Raw).Trim() -eq "stale firmware") "The locked binary was unexpectedly changed."
+
     $calls = @(Invoke-Helper -Options @("-ConfigFile", (Join-Path $testRoot "missing.yaml")) -ExpectedExit 1)
     Assert-True ($calls.Count -eq 0) "Missing configuration must fail before invoking the CLI."
-    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, stale binary, and missing configuration."
+    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, stale binary, locked binary, and missing configuration."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {
