@@ -43,7 +43,7 @@ Follow this sequence through the documentation for this installation. Confirm yo
 4. [Flash the controller](#flashing-the-juwei17-esp32) using the documented [DIP-switch configuration](#dip-switch-modes).
 5. [Configure and verify FRAM settings](#set-restart-then-verify).
 6. [Verify two-way UART communication](#checking-uart-communication).
-7. [Test unloaded axis movement and direction](#set-restart-then-verify), following step 7 only after settings persistence and UART communication have been verified.
+7. [Test unloaded axis movement and direction](#test-unloaded-axis-movement), following step 7 only after settings persistence and UART communication have been verified.
 
 ## JUWEI17 board modifications
 
@@ -187,7 +187,7 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 
 5. Read all twelve values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
 6. Allow the FRAM writes to finish, then power-cycle the controller and reconnect. Query `:GVN#` again and repeat every read in the table. Check that the values survived the restart. If they did not, investigate FRAM and runtime-settings selection before moving anything.
-7. With persistence verified, complete the [UART communication checks](#checking-uart-communication). Then test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
+7. <a id="test-unloaded-axis-movement"></a>With persistence verified, complete the [UART communication checks](#checking-uart-communication). Then test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
 
 If an axis read still returns a bare `0` after the first restart, check for disabled runtime settings or a pending axis revert. `:SXA1,R#` / `:SXA2,R#` reset an axis to compiled defaults on the **next boot**, including its direction, limits, and driver settings. Use them only when you intend that full reset, then restart and repeat the checks. A whole-device `NV_WIPE` is not needed for this procedure.
 
