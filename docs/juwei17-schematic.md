@@ -79,7 +79,29 @@ The yellow component looks capacitor-like and could be a local supply-decoupling
 3. **FRAM and RTC.** Establish the actual package orientation from its marking/datasheet before probing numbered pins. Check the four FRAM connections and address/WP ties with power off, and check for unintended supply-to-ground continuity. The photos alone cannot certify solder quality or insulation from the conductive ESP32 shield. On startup, an I²C scan should see `0x50` and `0x68`; detection alone doesn't verify writes. The Cloudy Nights thread includes a report of a slow first boot after adding FRAM. Use the [save, restart and readback procedure](../README.md#set-restart-then-verify) to verify persistence.
 4. **Before motion.** Use the [UART communication checks](../README.md#checking-uart-communication) to verify register replies at both addresses. ESP32 TX echo isn't a driver reply. Recheck saved settings, then test each unloaded axis at low speed. Do not plug or unplug drivers or motors under power.
 
-For boot troubleshooting, GPIO0 is both RA direction and an ESP32 boot strap. GPIO12 is both shared driver enable and the flash-voltage strap; don't pull it high at reset on this 3.3 V flash setup. GPIO5 is a strapping pin too: UART idle after startup does not establish its level at reset. See the [JUWEI17 v1 DIP-switch mode table and photos](../README.md#dip-switch-modes): normal run mode is **1–4 ON, 5–6 OFF**; ESP32 flashing is **1–3 ON, 4–6 OFF**. The two ESP12 reference photos show potential ESP12 flashing states, not normal operation. After flashing either processor, power off and disconnect USB and the 12 V supply, restore normal run mode, then reconnect and power back on. Use only settings matching your board revision.
+For boot troubleshooting, GPIO12 is both shared driver enable and the flash-voltage strap; don't pull it high at reset on this 3.3 V flash setup. GPIO5 is a strapping pin too: UART idle after startup does not establish its level at reset. See the [JUWEI17 v1 DIP-switch mode table and photos](../README.md#dip-switch-modes) and the GPIO0 checks below. After flashing either processor, power off and disconnect USB and the 12 V supply, restore normal run mode, then reconnect and power back on. Use only settings matching your board revision.
+
+## GPIO0, RA direction and switch 4
+
+The [JUWEI17 pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h#L75) assigns `AXIS1_DIR_PIN` to ESP32 **GPIO0**. [StepDirMotor::init()](../firmware/OnStepX/src/lib/axis/motor/stepDir/StepDir.cpp#L122) configures the direction pin as an output after the application starts; the motor code drives it HIGH or LOW for direction.
+
+[Espressif's ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the separate reset-time role: **GPIO0 HIGH selects normal execution from flash; GPIO0 LOW selects the ROM serial bootloader**, with GPIO2 also needing to be LOW or floating for serial download. GPIO0 has an internal pull-up. Once the chip has booted, GPIO0 can serve as a direction output; changing it LOW during normal operation does not switch the running application into the bootloader. The important distinction is **the level at reset**, not the direction level measured later.
+
+### What is established about switch 4
+
+The owner-confirmed [normal run photo](../assets/juwei17-v1-normal-run-1234-on-56-off.jpg) shows **1–4 ON, 5–6 OFF**; the [ESP32 flash photo](../assets/juwei17-v1-esp32-flash-123-on-456-off.jpg) shows **1–3 ON, 4–6 OFF**. Only switch 4 changes. That establishes the operating positions, **not an electrical netlist**.
+
+The available photos do not expose enough PCB routing to establish both switch-4 terminals' connections. The reconstructed schematic excludes the boot/USB switch circuitry. Switch 4 could affect the direction path or boot-control circuitry; its exact function remains unverified. In particular, **ON does not mean GPIO0 HIGH**, and the photos do not prove that switch 4 directly grounds GPIO0 or ties it to 3.3 V.
+
+### How to verify the connection on the board
+
+1. Power off, disconnect **USB and 12 V**, and confirm the board is unpowered. Identify ESP32 GPIO0 from the module datasheet and identify the RA driver's retained DIR connection from its printed labels. Do not identify module pads by camera orientation.
+2. With the other five switches unchanged, measure resistance across switch 4's two terminals in both positions to identify its open/closed state. Then trace each terminal to **GPIO0, RA DIR, ground and the 3.3 V rail**, recording resistance in both positions. A resistor or semiconductor path can affect in-circuit readings, so a continuity beep alone does not establish a direct trace.
+3. Check whether switch 4 connects/disconnects the RA direction path or instead reaches a pull resistor or reset/USB-control circuit. Record the endpoints and component values that can actually be established. Do not add a direct rail jumper: GPIO0 must remain able to drive both direction levels after startup.
+4. For a functional boot check, keep the mount unloaded and stationary. Set each mode only while USB and 12 V are disconnected, then reconnect and capture a fresh reset's **ROM boot log at 115200 baud**. Normal run should report `SPI_FAST_FLASH_BOOT`; flashing should report `DOWNLOAD_BOOT` or a comparable download-mode message. This confirms boot selection, not the switch's physical wiring. Serial-terminal DTR/RTS settings can themselves affect reset on boards with auto-reset circuitry.
+5. If the reset-time voltage needs checking, use a suitably connected oscilloscope or logic analyser to observe GPIO0 as reset is released: HIGH for flash boot, LOW for download. A multimeter reading taken after OnStepX starts may instead show the RA direction output. Restore normal run mode before operation.
+
+**Verification status:** firmware assignment and ESP32 boot requirements are source-verified; switch positions are owner-confirmed. Electrical tracing and reset-time measurements of switch 4 require the physical board and have not been performed here.
 
 ## Sources and comparisons
 

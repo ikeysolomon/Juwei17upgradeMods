@@ -322,6 +322,8 @@ The three USB serial speeds serve different purposes:
 
 A terminal set to the wrong speed can show garbled text or no readable response, making a working controller appear unresponsive. After uploading, return to normal run DIP settings and use **9600 baud** for commands with `DEBUG OFF`. If you change the configured command or debug baud rate, use that value instead.
 
+The ESP32's **ROM boot messages also use 115200 baud**, independently of the OnStep command and diagnostic speeds. They can identify flash boot versus download mode; see [GPIO0 and switch-4 checks](docs/juwei17-schematic.md#gpio0-ra-direction-and-switch-4).
+
 ## DIP-switch modes
 
 These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32/ESP8266 settings or other board revisions. Orient the bank with the printed `ON` label above it and switches **1–6 left to right**. **ON is toward the printed `ON` label (up in these photos); OFF is away from it.**
@@ -334,6 +336,8 @@ These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32
 | **ESP12 flashing: potential state B** (reference photo) | OFF | OFF | ON | ON | ON | ON |
 
 Only **switch 4** changes between normal run mode and ESP32 flashing. The two potential ESP12 states differ only at **switch 3**; neither is a normal operating state. See the [ESP12 reference photos and qualifications](#esp12--esp-12f-flashing-references) below.
+
+**GPIO0 has two roles:** the ESP32 samples it at reset to select normal flash boot (HIGH) or serial download (LOW); after startup, OnStepX uses it as the RA direction output. A LOW direction signal during operation does not itself select download mode. The photos confirm switch 4's positions, but **its electrical connection to GPIO0 is not verified**. Do not equate switch ON/OFF with GPIO HIGH/LOW. See the [source explanation and switch-4 verification procedure](docs/juwei17-schematic.md#gpio0-ra-direction-and-switch-4).
 
 **After flashing either processor, power off, restore normal run mode (1–4 ON, 5–6 OFF), then power back on for operation.** Disconnect USB and the 12 V supply before changing DIP switches.
 
