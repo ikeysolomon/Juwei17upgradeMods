@@ -47,8 +47,23 @@ if (![string]::IsNullOrWhiteSpace($ConfigFile)) {
 }
 
 $image = Join-Path $OutputDirectory "OnStepX.ino.bin"
-if (Test-Path -LiteralPath $image -PathType Leaf) {
-    Remove-Item -LiteralPath $image -Force
+if ((Test-Path -LiteralPath $OutputDirectory) -and !(Test-Path -LiteralPath $OutputDirectory -PathType Container)) {
+    throw "Output directory is not a directory: $OutputDirectory"
+}
+
+$images = @(
+    "OnStepX.ino.bin"
+    "OnStepX.ino.bootloader.bin"
+    "OnStepX.ino.partitions.bin"
+) | ForEach-Object { Join-Path $OutputDirectory $_ }
+
+foreach ($outputImage in $images) {
+    if (Test-Path -LiteralPath $outputImage) {
+        if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
+            throw "Build output path is not a file: $outputImage"
+        }
+        Remove-Item -LiteralPath $outputImage -Force
+    }
 }
 
 $arguments = @("compile") + $configArguments + @("--fqbn", $fqbn, "--output-dir", $OutputDirectory, $firmware)
@@ -57,8 +72,10 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-if (!(Test-Path -LiteralPath $image -PathType Leaf)) {
-    throw "Build completed without producing $image"
+foreach ($outputImage in $images) {
+    if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
+        throw "Build completed without producing $outputImage"
+    }
 }
 
 Write-Output "BUILD_IMAGE=$image"

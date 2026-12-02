@@ -3,7 +3,7 @@ $helper = Join-Path (Split-Path -Parent $PSScriptRoot) "build-esp32.ps1"
 $shell = (Get-Process -Id $PID).Path
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("juwei-build-test-" + [guid]::NewGuid())
 $savedEnvironment = @{}
-foreach ($name in @("TEMP", "JUWEI_TEST_LOG", "JUWEI_TEST_FAIL", "JUWEI_TEST_SKIP_BINARY")) {
+foreach ($name in @("TEMP", "JUWEI_TEST_LOG", "JUWEI_TEST_FAIL", "JUWEI_TEST_SKIP_OUTPUT")) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
 }
 
@@ -41,7 +41,7 @@ try {
     $env:TEMP = $testRoot
     $env:JUWEI_TEST_LOG = Join-Path $testRoot "calls.jsonl"
     $env:JUWEI_TEST_FAIL = ""
-    $env:JUWEI_TEST_SKIP_BINARY = ""
+    $env:JUWEI_TEST_SKIP_OUTPUT = ""
     $mock = Join-Path $testRoot "fake cli.ps1"
     $fakeCli = Join-Path $testRoot "arduino-cli.cmd"
     @'
@@ -51,8 +51,10 @@ if ($args[0] -eq "compile") {
     $index = [Array]::IndexOf($args, "--output-dir")
     $directory = $args[$index + 1]
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
-    if ($env:JUWEI_TEST_SKIP_BINARY -ne "1") {
-        Set-Content -LiteralPath (Join-Path $directory "OnStepX.ino.bin") -Value "mock firmware"
+    foreach ($fileName in @("OnStepX.ino.bin", "OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin")) {
+        if ($env:JUWEI_TEST_SKIP_OUTPUT -ne $fileName) {
+            Set-Content -LiteralPath (Join-Path $directory $fileName) -Value "mock firmware"
+        }
     }
 }
 exit 0
@@ -103,7 +105,7 @@ exit 0
     Assert-True ($calls.Count -eq 2) "Upload failure was not exercised."
 
     $env:JUWEI_TEST_FAIL = ""
-    $env:JUWEI_TEST_SKIP_BINARY = "1"
+    $env:JUWEI_TEST_SKIP_OUTPUT = "OnStepX.ino.bin"
     $missingImageDirectory = Join-Path $testRoot "output without binary"
     $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a binary must not upload."
@@ -113,7 +115,7 @@ exit 0
     $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a new binary must not upload a stale image."
     Assert-True (!(Test-Path -LiteralPath $staleImage)) "The stale binary was not removed."
-    $env:JUWEI_TEST_SKIP_BINARY = ""
+    $env:JUWEI_TEST_SKIP_OUTPUT = ""
 
     Set-Content -LiteralPath $staleImage -Value "stale firmware"
     $lockedImage = [System.IO.File]::Open($staleImage, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
@@ -126,9 +128,34 @@ exit 0
     }
     Assert-True ((Get-Content -LiteralPath $staleImage -Raw).Trim() -eq "stale firmware") "The locked binary was unexpectedly changed."
 
+    foreach ($fileName in @("OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin")) {
+        $partialDirectory = Join-Path $testRoot ("missing " + $fileName)
+        New-Item -ItemType Directory -Path $partialDirectory | Out-Null
+        $staleOutput = Join-Path $partialDirectory $fileName
+        Set-Content -LiteralPath $staleOutput -Value "stale firmware"
+        $env:JUWEI_TEST_SKIP_OUTPUT = $fileName
+        $calls = @(Invoke-Helper -Options @("-OutputDirectory", $partialDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
+        Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A build missing $fileName must not upload."
+        Assert-True (!(Test-Path -LiteralPath $staleOutput)) "The stale $fileName was not removed."
+    }
+    $env:JUWEI_TEST_SKIP_OUTPUT = ""
+
+    $fileOutputPath = Join-Path $testRoot "output is a file"
+    Set-Content -LiteralPath $fileOutputPath -Value "preserve this file"
+    $calls = @(Invoke-Helper -Options @("-OutputDirectory", $fileOutputPath, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Output directory is not a directory")
+    Assert-True ($calls.Count -eq 0) "A file used as the output directory must fail before invoking the CLI."
+    Assert-True ((Get-Content -LiteralPath $fileOutputPath -Raw).Trim() -eq "preserve this file") "The invalid output path was unexpectedly changed."
+
+    $directoryOutputPath = Join-Path $testRoot "binary is a directory"
+    $binaryDirectory = Join-Path $directoryOutputPath "OnStepX.ino.bin"
+    New-Item -ItemType Directory -Path $binaryDirectory -Force | Out-Null
+    $calls = @(Invoke-Helper -Options @("-OutputDirectory", $directoryOutputPath, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build output path is not a file")
+    Assert-True ($calls.Count -eq 0) "A directory used as a binary path must fail before invoking the CLI."
+    Assert-True (Test-Path -LiteralPath $binaryDirectory -PathType Container) "The directory occupying the binary path was unexpectedly removed."
+
     $calls = @(Invoke-Helper -Options @("-ConfigFile", (Join-Path $testRoot "missing.yaml")) -ExpectedExit 1)
     Assert-True ($calls.Count -eq 0) "Missing configuration must fail before invoking the CLI."
-    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, stale binary, locked binary, and missing configuration."
+    Write-Output "PASS: build/upload configuration, paths with spaces, failure propagation, missing/stale/locked binaries, required firmware outputs, invalid output paths, and missing configuration."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {
