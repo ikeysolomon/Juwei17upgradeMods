@@ -17,7 +17,7 @@ jobs:
         shell: pwsh
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Configure isolated Arduino paths
         run: |
@@ -30,7 +30,7 @@ jobs:
           ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
 
       - name: Install Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
+        uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
         with:
           version: "1.3.1"
 
@@ -66,7 +66,7 @@ jobs:
           .\scripts\build-esp32.ps1 -CliPath (Get-Command arduino-cli).Source -ConfigFile $env:ARDUINO_CONFIG_FILE
 
       - name: Save compiled firmware
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: juwei17-esp32-firmware
           path: build\esp32\*

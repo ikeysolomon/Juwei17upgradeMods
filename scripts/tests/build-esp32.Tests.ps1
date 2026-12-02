@@ -3,7 +3,7 @@ $helper = Join-Path (Split-Path -Parent $PSScriptRoot) "build-esp32.ps1"
 $shell = (Get-Process -Id $PID).Path
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("juwei-build-test-" + [guid]::NewGuid())
 $savedEnvironment = @{}
-foreach ($name in @("TEMP", "JUWEI_TEST_LOG", "JUWEI_TEST_FAIL")) {
+foreach ($name in @("TEMP", "JUWEI_TEST_LOG", "JUWEI_TEST_FAIL", "JUWEI_TEST_SKIP_BINARY")) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
 }
 
@@ -11,7 +11,7 @@ function Assert-True($Condition, [string]$Message) {
     if (!$Condition) { throw $Message }
 }
 
-function Invoke-Helper([string[]]$Options, [int]$ExpectedExit = 0) {
+function Invoke-Helper([string[]]$Options, [int]$ExpectedExit = 0, [string]$ExpectedError) {
     if (Test-Path -LiteralPath $env:JUWEI_TEST_LOG) {
         Remove-Item -LiteralPath $env:JUWEI_TEST_LOG
     }
@@ -26,6 +26,9 @@ function Invoke-Helper([string[]]$Options, [int]$ExpectedExit = 0) {
         $ErrorActionPreference = $previousPreference
     }
     Assert-True ($exitCode -eq $ExpectedExit) "Expected exit $ExpectedExit, got $exitCode`: $output"
+    if ($ExpectedError) {
+        Assert-True (($output -join "`n").Contains($ExpectedError)) "Expected error '$ExpectedError', got: $output"
+    }
     if (Test-Path -LiteralPath $env:JUWEI_TEST_LOG) {
         Get-Content -LiteralPath $env:JUWEI_TEST_LOG | ForEach-Object {
             ,(ConvertFrom-Json $_)
@@ -38,6 +41,7 @@ try {
     $env:TEMP = $testRoot
     $env:JUWEI_TEST_LOG = Join-Path $testRoot "calls.jsonl"
     $env:JUWEI_TEST_FAIL = ""
+    $env:JUWEI_TEST_SKIP_BINARY = ""
     $mock = Join-Path $testRoot "fake cli.ps1"
     $fakeCli = Join-Path $testRoot "arduino-cli.cmd"
     @'
@@ -47,7 +51,9 @@ if ($args[0] -eq "compile") {
     $index = [Array]::IndexOf($args, "--output-dir")
     $directory = $args[$index + 1]
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
-    Set-Content -LiteralPath (Join-Path $directory "OnStepX.ino.bin") -Value "mock firmware"
+    if ($env:JUWEI_TEST_SKIP_BINARY -ne "1") {
+        Set-Content -LiteralPath (Join-Path $directory "OnStepX.ino.bin") -Value "mock firmware"
+    }
 }
 exit 0
 '@ | Set-Content -LiteralPath $mock
@@ -97,9 +103,15 @@ exit 0
     Assert-True ($calls.Count -eq 2) "Upload failure was not exercised."
 
     $env:JUWEI_TEST_FAIL = ""
+    $env:JUWEI_TEST_SKIP_BINARY = "1"
+    $missingImageDirectory = Join-Path $testRoot "output without binary"
+    $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
+    Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a binary must not upload."
+    $env:JUWEI_TEST_SKIP_BINARY = ""
+
     $calls = @(Invoke-Helper -Options @("-ConfigFile", (Join-Path $testRoot "missing.yaml")) -ExpectedExit 1)
     Assert-True ($calls.Count -eq 0) "Missing configuration must fail before invoking the CLI."
-    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, and missing configuration."
+    Write-Output "PASS: default compile, explicit build/upload configuration, paths with spaces, failure propagation, missing binary, and missing configuration."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {

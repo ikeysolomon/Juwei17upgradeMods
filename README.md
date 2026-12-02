@@ -292,7 +292,7 @@ The XM-42 brake has two bare wires and no connector. To connect it to the JUWEI1
 
 **Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
 
-The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
+The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. External actions are pinned to verified commit SHAs. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
 
 - Arduino CLI **1.3.1**.
 - ESP32 core **2.0.17**, from `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
@@ -329,7 +329,7 @@ To check the helper without Arduino CLI or a connected mount, run the [regressio
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-esp32.Tests.ps1
 ```
 
-These use a mock CLI to check configuration selection, upload arguments, and failure handling. They do not validate the firmware or hardware.
+These use a mock CLI to check configuration selection, upload arguments, and failure handling, including refusing to upload when compilation succeeds without producing a binary. They do not validate the firmware or hardware.
 
 ## USB serial speeds
 
