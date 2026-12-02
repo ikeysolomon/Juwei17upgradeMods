@@ -80,9 +80,9 @@ As part of the UART modification, the pins from **MS1 down to CLK, inclusive**, 
 
 *Label-side view, matching the supplied pin-label reference with EN at the upper left and DIR at the lower left. Red crosses identify the five pins to cut on each module; they do not mean removing the PCB pads or cutting tracks. Orient by the printed labels, not by the installed module's camera angle.*
 
-![Removed TMC2209 module after its header pins were cut](assets/juwei17-tmc2209-pins-cut.jpg)
+![Installed TMC2209 module with shortened header pins, cropped from the supplied close-up](assets/juwei17-tmc2209-pins-cut.jpg)
 
-*The clearest supplied after-cut photo: the removed module viewed edge-on, without the installed wiring obscuring the shortened pins. The photo records the completed modification; use the labeled diagram rather than counting visible pins in this oblique view. The same cuts were made on both modules.*
+*Cropped from the supplied installed-module close-up to show the shortened header pins beside the heatsink and green UART wiring. Use the labeled diagram to identify the five cut positions; the pin labels are not readable in this oblique photo. The same cuts were made on both modules.*
 
 The cuts disconnect the five module header positions from the JUWEI17 socket contacts; the module pads remain available for the external UART wiring and address strap. Cutting MS1/MS2 does **not** by itself establish different UART addresses: check the chip-level states in the [address table](#driver-addresses-and-board-revisions), including the module's onboard pulls and the DEC MS1-to-logic-supply strap.
 
