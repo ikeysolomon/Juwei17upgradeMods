@@ -41,7 +41,12 @@ foreach ($name in $requiredImages) {
 }
 foreach ($name in ($expected.Keys | Sort-Object)) {
     $path = Join-Path $ImageDirectory $name
-    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+    if ($requiredImages -notcontains $name) {
+        # Releases list exactly the three images; anything else means the wrong or altered SHA256SUMS.txt.
+        Write-Output "UNEXPECTED  $name"
+        $failed++
+    }
+    elseif (!(Test-Path -LiteralPath $path -PathType Leaf)) {
         Write-Output "MISSING     $name"
         $failed++
     }

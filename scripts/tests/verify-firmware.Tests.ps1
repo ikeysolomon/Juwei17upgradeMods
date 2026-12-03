@@ -55,6 +55,17 @@ try {
     Set-Content -LiteralPath $sums -Value (Get-Content -LiteralPath $sums | Where-Object { $_ -notlike "*bootloader*" })
     Invoke-Verifier $unlisted 1 "NOT LISTED  OnStepX.ino.bootloader.bin"
 
+    $duplicate = New-Release "duplicate"
+    $sums = Join-Path $duplicate "SHA256SUMS.txt"
+    Add-Content -LiteralPath $sums -Value (Get-Content -LiteralPath $sums | Select-Object -First 1)
+    Invoke-Verifier $duplicate 1 "lists OnStepX.ino.bin more than once"
+
+    $extra = New-Release "extra"
+    $extraFile = Join-Path $extra "notes.txt"
+    Set-Content -LiteralPath $extraFile -Value "not firmware"
+    Add-Content -LiteralPath (Join-Path $extra "SHA256SUMS.txt") -Value ((Get-FileHash -LiteralPath $extraFile -Algorithm SHA256).Hash.ToLowerInvariant() + "  notes.txt")
+    Invoke-Verifier $extra 1 "UNEXPECTED  notes.txt"
+
     $empty = New-Release "empty sums"
     Set-Content -LiteralPath (Join-Path $empty "SHA256SUMS.txt") -Value ""
     Invoke-Verifier $empty 1 "NOT LISTED"
@@ -72,7 +83,7 @@ try {
     Invoke-Verifier $noSums 1 "SHA256SUMS.txt was not found"
 
     Invoke-Verifier (Join-Path $testRoot "does not exist") 1 "Image directory was not found"
-    Write-Output "PASS: matching sums (text and binary markers), mismatched, missing, unlisted, empty, path-traversal and malformed entries, and missing SHA256SUMS.txt or directory."
+    Write-Output "PASS: matching sums (text and binary markers), mismatched, missing, unlisted, duplicate, unexpected, empty, path-traversal and malformed entries, and missing SHA256SUMS.txt or directory."
 }
 finally {
     if (Test-Path -LiteralPath $testRoot) {
