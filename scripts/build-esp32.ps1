@@ -2,11 +2,25 @@ param(
     [string]$OutputDirectory,
     [string]$CliPath,
     [string]$ConfigFile,
-    [string]$UploadPort
+    [string]$UploadPort,
+    [string]$ImageDirectory
 )
 
 $ErrorActionPreference = "Stop"
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
+$usePrebuiltImages = ![string]::IsNullOrWhiteSpace($ImageDirectory)
+if ($usePrebuiltImages) {
+    if (![string]::IsNullOrWhiteSpace($OutputDirectory)) {
+        throw "-ImageDirectory and -OutputDirectory cannot be used together."
+    }
+    if ([string]::IsNullOrWhiteSpace($UploadPort)) {
+        throw "-ImageDirectory requires -UploadPort."
+    }
+    if (!(Test-Path -LiteralPath $ImageDirectory -PathType Container)) {
+        throw "Image directory was not found: $ImageDirectory"
+    }
+    $OutputDirectory = (Resolve-Path -LiteralPath $ImageDirectory).Path
+}
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $repositoryRoot "build\esp32"
 }
@@ -57,28 +71,39 @@ $images = @(
     "OnStepX.ino.partitions.bin"
 ) | ForEach-Object { Join-Path $OutputDirectory $_ }
 
-foreach ($outputImage in $images) {
-    if (Test-Path -LiteralPath $outputImage) {
+if ($usePrebuiltImages) {
+    # Prebuilt images are uploaded as supplied; never delete or rebuild them.
+    foreach ($outputImage in $images) {
         if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
-            throw "Build output path is not a file: $outputImage"
+            throw "Image directory is missing $outputImage"
         }
-        Remove-Item -LiteralPath $outputImage -Force
     }
+    Write-Output "PREBUILT_IMAGE=$image"
 }
-
-$arguments = @("compile") + $configArguments + @("--fqbn", $fqbn, "--output-dir", $OutputDirectory, $firmware)
-& $CliPath @arguments
-if ($LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
-}
-
-foreach ($outputImage in $images) {
-    if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
-        throw "Build completed without producing $outputImage"
+else {
+    foreach ($outputImage in $images) {
+        if (Test-Path -LiteralPath $outputImage) {
+            if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
+                throw "Build output path is not a file: $outputImage"
+            }
+            Remove-Item -LiteralPath $outputImage -Force
+        }
     }
-}
 
-Write-Output "BUILD_IMAGE=$image"
+    $arguments = @("compile") + $configArguments + @("--fqbn", $fqbn, "--output-dir", $OutputDirectory, $firmware)
+    & $CliPath @arguments
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
+    foreach ($outputImage in $images) {
+        if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
+            throw "Build completed without producing $outputImage"
+        }
+    }
+
+    Write-Output "BUILD_IMAGE=$image"
+}
 
 if (![string]::IsNullOrWhiteSpace($UploadPort)) {
     $uploadFqbn = "esp32:esp32:esp32:PartitionScheme=huge_app,FlashFreq=80,UploadSpeed=115200"

@@ -155,7 +155,29 @@ exit 0
 
     $calls = @(Invoke-Helper -Options @("-ConfigFile", (Join-Path $testRoot "missing.yaml")) -ExpectedExit 1)
     Assert-True ($calls.Count -eq 0) "Missing configuration must fail before invoking the CLI."
-    Write-Output "PASS: build/upload configuration, paths with spaces, failure propagation, missing/stale/locked binaries, required firmware outputs, invalid output paths, and missing configuration."
+
+    $artifactDirectory = Join-Path $testRoot "downloaded artifact"
+    New-Item -ItemType Directory -Path $artifactDirectory | Out-Null
+    foreach ($fileName in @("OnStepX.ino.bin", "OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin")) {
+        Set-Content -LiteralPath (Join-Path $artifactDirectory $fileName) -Value "artifact firmware"
+    }
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42"))
+    Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "upload") "A prebuilt image must be uploaded without compiling."
+    Assert-True ($calls[0][[Array]::IndexOf($calls[0], "--input-dir") + 1] -eq $artifactDirectory) "Prebuilt upload used a different image directory."
+    Assert-True ($calls[0][[Array]::IndexOf($calls[0], "--port") + 1] -eq "COM42") "Prebuilt upload port was not passed."
+    Assert-True (($calls[0] | Where-Object { $_ -like "*UploadSpeed=115200" }).Count -eq 1) "Prebuilt upload speed was not preserved."
+    Assert-True ((Get-Content -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin") -Raw).Trim() -eq "artifact firmware") "The prebuilt image was changed."
+
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory) -ExpectedExit 1 -ExpectedError "-ImageDirectory requires -UploadPort")
+    Assert-True ($calls.Count -eq 0) "A prebuilt image without a port must not invoke the CLI."
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-OutputDirectory", $imageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "cannot be used together")
+    Assert-True ($calls.Count -eq 0) "Conflicting image and output directories must not invoke the CLI."
+
+    Remove-Item -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.partitions.bin")
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Image directory is missing")
+    Assert-True ($calls.Count -eq 0) "An incomplete prebuilt image set must not be uploaded."
+    Assert-True (Test-Path -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin")) "An incomplete prebuilt image set was modified."
+    Write-Output "PASS: build/upload configuration, paths with spaces, failure propagation, missing/stale/locked binaries, required firmware outputs, invalid output paths, missing configuration, and prebuilt image upload."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {

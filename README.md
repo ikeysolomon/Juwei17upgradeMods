@@ -12,42 +12,66 @@ The guide is based on a working, physically modified mount. Photographs, firmwar
 
 ## Contents
 
+**Overview**
 - [Getting started](#getting-started)
+
+**Hardware modifications** (power off)
 - [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
 - [TMC2209 hardware UART](#tmc2209-hardware-uart)
   - [Module pin cuts (both axes)](#module-pin-cuts-both-axes)
-  - [Checking UART communication](#checking-uart-communication)
-- [FRAM](#fram)
-  - [Set, restart, then verify](#set-restart-then-verify)
+  - [Driver addresses and board revisions](#driver-addresses-and-board-revisions)
+- [FRAM wiring](#fram-wiring)
 - [400-step motors](#400-step-motors)
   - [Spliced motor wiring harness](#spliced-motor-wiring-harness)
-- [Observed guiding](#observed-guiding)
 - [Belt adjustment](#belt-adjustment)
 - [Lower-profile 12 V RA brake](#lower-profile-12-v-ra-brake)
-  - [Brake connector pigtail](#brake-connector-pigtail)
+  - [Parts to order](#parts-to-order)
+  - [Fitting the brake](#fitting-the-brake)
+  - [Wiring the brake pigtail](#wiring-the-brake-pigtail)
+
+**Firmware**
 - [Build](#build)
+  - [Using a CI-built image](#using-a-ci-built-image)
+  - [Building locally](#building-locally)
 - [USB serial speeds](#usb-serial-speeds)
 - [DIP-switch modes](#dip-switch-modes)
 - [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32)
 - [ESP12 / ESP-12F flashing references](#esp12--esp-12f-flashing-references)
+
+**Commissioning**
+- [FRAM settings](#fram)
+  - [Set, restart, then verify](#set-restart-then-verify)
+- [Checking UART communication](#checking-uart-communication)
+- [Test unloaded axis movement](#test-unloaded-axis-movement)
+
+**Results and reference**
+- [Observed guiding](#observed-guiding)
 - [Source layout](#source-layout)
 - [License and attribution](#license-and-attribution)
 
 ## Getting started
 
-Follow this sequence through the documentation for this installation. Confirm your board revision and existing hardware first; not every JUWEI17 requires the same modifications.
+The guide follows the order of a real build: physical changes first, then firmware, then commissioning. Confirm your board revision and existing hardware first; not every JUWEI17 needs every modification, and the hardware items are independent of one another.
 
-1. Review the [board modifications](#juwei17-board-modifications) and [wiring schematic](docs/juwei17-schematic.md).
-2. Confirm the [driver hardware, wiring and pin configuration](#tmc2209-hardware-uart).
-3. [Build the ESP32 firmware](#build).
+1. Review the [board modifications](#juwei17-board-modifications) and [schematic guide](docs/juwei17-schematic.md).
+2. With USB and 12 V disconnected, make the hardware changes that apply to you:
+   - [TMC2209 drivers and UART wiring](#tmc2209-hardware-uart), including [pin cuts](#module-pin-cuts-both-axes) and [driver addresses](#driver-addresses-and-board-revisions).
+   - [FRAM wiring](#fram-wiring).
+   - [400-step motors and harnesses](#400-step-motors).
+   - [Belts](#belt-adjustment).
+   - [RA brake](#lower-profile-12-v-ra-brake).
+3. Get the ESP32 firmware: download a [CI-built image](#using-a-ci-built-image), which needs no compiler or libraries, or [build it locally](#building-locally).
 4. [Flash the controller](#flashing-the-juwei17-esp32) using the documented [DIP-switch configuration](#dip-switch-modes).
-5. [Configure and verify FRAM settings](#set-restart-then-verify).
-6. [Verify two-way UART communication](#checking-uart-communication).
-7. [Test unloaded axis movement and direction](#test-unloaded-axis-movement), following step 7 only after settings persistence and UART communication have been verified.
+5. Commission the mount in this order, without moving it until the last step:
+   1. [Set, restart, then verify the FRAM settings](#set-restart-then-verify).
+   2. [Verify two-way UART communication](#checking-uart-communication).
+   3. [Test unloaded axis movement and direction](#test-unloaded-axis-movement).
 
 ## JUWEI17 board modifications
 
 I had the UART and FRAM modifications on my JUWEI17 v1 done by a third party. The [wiring schematic](assets/juwei17-inferred-schematic.svg) reconstructs that work from the photos below. The [schematic guide](docs/juwei17-schematic.md) shows how the OnStepX pinmap, manufacturer documentation and other owners' reports help explain what the photos show, and which details still need a check on the board.
+
+Figures A, B and C are the three panels of that wiring schematic: **A** is the electrical connections (ESP32 pins, shared UART bus and driver inputs), **B** is the driver-module wiring and solder bridges, and **C** is the FRAM and RTC wiring. The schematic guide's [figure key](docs/juwei17-schematic.md#reading-the-sheet) describes each in detail.
 
 ![JUWEI17 controller and driver wiring overview](assets/juwei17-board-overview.jpg)
 
@@ -141,55 +165,13 @@ The JUWEI17 pinmap sets both axes' M0/M1 control pins to `OFF`. Firmware cannot 
 
 Disconnect USB and motor power before checking continuity or changing wiring. Confirm that no socket connection drives an address input against its strap, and that both modules' PDN_UART signals reach the shared bus. HIGH means the module's compatible logic supply, not 12 V. If you cannot confirm the connections, stop rather than guessing.
 
-### Checking UART communication
+## FRAM wiring
 
-Before starting these checks, complete **steps 1–6** of [Set, restart, then verify](#set-restart-then-verify) to save the axis settings, restart, and verify persistence. Then check UART communication below before testing motion.
-
-1. Keep the mount unloaded and stationary, with the drivers powered.
-2. For a diagnostic build, set `DEBUG` to `VERBOSE` in [Extended.config.h](firmware/OnStepX/Extended.config.h) and add `#define MOTOR_DRIVER_DETECT`. Capture the startup log on USB at `SERIAL_DEBUG_BAUD` (230400 in this source); do not use that port for normal mount commands while debugging.
-3. Check the startup messages for **both axes**: RX 23, TX 5, 115200 baud, 16 microsteps, and the intended hold/run/goto settings. Treat missing-driver errors as a failure.
-4. A startup log or moving motor is not proof of two-way UART communication. The legacy driver can fall back to one-way operation. For a positive check, use a UART diagnostic or logic analyser to confirm valid TMC2209 register replies for address 0 and address 1 independently. Read IOIN to identify each TMC2209, check CHOPCONF for the programmed microsteps, and confirm IFCNT increments after a register write (the 8-bit counter wraps). Controller TX echo alone is not a driver reply. OnStep's `:GXA...#` commands below read stored settings, not these driver registers.
-5. Return `DEBUG` to `OFF`, remove the diagnostic define, rebuild/upload, and repeat the post-restart settings checks before normal use.
-
-## FRAM
-
-This build uses MB85RC64 FRAM (`NV_MB85RC64`). When runtime axis settings are enabled, the saved values take precedence over [Config.h](firmware/OnStepX/Config.h). A firmware upload does not reset them.
-
-### Wiring assessment
+This build uses MB85RC64 FRAM (`NV_MB85RC64`) to store runtime settings.
 
 The [wiring close-up](assets/juwei17-wiring-closeup.jpg) and [ESP32/FRAM detail](assets/juwei17-driver-detail.jpg) show four wires to the ESP32-WROOM: black to GND (pad 1), red to 3.3 V (pad 2), brown to SDA/GPIO21 (pad 33), and yellow to SCL/GPIO22 (pad 36). The [FRAM wiring guide](docs/juwei17-schematic.md#c-fram-on-the-rtc-bus) records the photo-based assignments and checks.
 
-The FRAM sits over the ESP32 shield under adhesive and shares the RTC's I²C bus. **Keep home sensing disabled on GPIO21/GPIO22 while they serve this bus.** Figure C and the wiring guide cover the concealed connections and component details. Use the procedure below to verify that settings survive a restart.
-
-### Set, restart, then verify
-
-Use a mount-control application's raw OnStep command facility, or a serial terminal on the normal USB command port (9600 baud by default, with `DEBUG OFF`). Send one command at a time, including the final `#`. These commands and parameter numbers are for the 10.28x source in this repository.
-
-**Order:** save settings → restart → verify persistence (steps 1–6) → check UART → test motion (step 7).
-
-1. Stop tracking and slewing, unload the mount, and keep it stationary. Query `:GVN#` and confirm the expected firmware version. Record existing axis settings before changing them, especially direction and travel limits.
-2. Send `:SXAC,0#` to enable runtime axis settings. Expect `1` for success; `0` is failure. Restart the controller and reconnect before proceeding, so any pending revert/default settings are handled during initialization. Keep the drivers powered whenever the controller starts.
-3. Read all six parameters in the table below for both axes **before writing anything**. Each read returns `value,min,max,type,name#`; compare the **first field** with the target and the **last field** with the expected name token in the table. These names are literal tokens such as `$8`, not English labels or command parameter numbers. **Stop without writing if any token differs, a read returns a bare `0`, or a response is missing.**
-4. Write any values that differ, using `:SXA1,p,value#` for RA and `:SXA2,p,value#` for DEC. Each write must return `1`. For example, send `:SXA1,1,7184.222#` and `:SXA2,1,7184.222#` to set the axis scales. Use the same format for microsteps and currents in the table.
-
-   Choose the write order from the old values: tracking microsteps must stay at least as large as goto microsteps, and hold current must not exceed run current. Lower goto microsteps before lowering tracking microsteps if needed. Lower hold current before lowering run current, or raise run current before raising hold current. Do not continue past a rejected write.
-
-| Parameter `p` | Setting | Target for both axes | Expected name token | RA read | DEC read |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Steps per degree | 7184.222 | `$1` | `:GXA1,1#` | `:GXA2,1#` |
-| 5 | Tracking microsteps | 16 | `$8` | `:GXA1,5#` | `:GXA2,5#` |
-| 6 | Goto microsteps | 16 | `$9` | `:GXA1,6#` | `:GXA2,6#` |
-| 7 | Hold current setting (mA) | 500 | `$12` | `:GXA1,7#` | `:GXA2,7#` |
-| 8 | Run current setting (mA) | 1200 | `$13` | `:GXA1,8#` | `:GXA2,8#` |
-| 9 | Goto current setting (mA) | 1200 | `$14` | `:GXA1,9#` | `:GXA2,9#` |
-
-`OFF` goto overrides in Config.h resolve to the tracking microsteps and run current when defaults are loaded. Existing FRAM overrides do not automatically follow a later change to those values, so check the goto parameters explicitly.
-
-5. Read all twelve values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
-6. Allow the FRAM writes to finish, then power-cycle the controller and reconnect. Query `:GVN#` again and repeat every read in the table. Check that the values survived the restart. If they did not, investigate FRAM and runtime-settings selection before moving anything.
-7. <a id="test-unloaded-axis-movement"></a>With persistence verified, complete the [UART communication checks](#checking-uart-communication). Then test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
-
-If an axis read still returns a bare `0` after the first restart, check for disabled runtime settings or a pending axis revert. `:SXA1,R#` / `:SXA2,R#` reset an axis to compiled defaults on the **next boot**, including its direction, limits, and driver settings. Use them only when you intend that full reset, then restart and repeat the checks. A whole-device `NV_WIPE` is not needed for this procedure.
+The FRAM sits over the ESP32 shield under adhesive and shares the RTC's I²C bus. **Keep home sensing disabled on GPIO21/GPIO22 while they serve this bus.** Figure C and the wiring guide cover the concealed connections and component details. After flashing, the [FRAM settings procedure](#set-restart-then-verify) verifies that settings survive a restart.
 
 ## 400-step motors
 
@@ -206,7 +188,7 @@ At 16 microsteps, that is 6400 commands per motor revolution. It is not the moun
 axis steps per degree = motor full steps per revolution * microsteps * gear reduction * harmonic-drive reduction / 360
 ```
 
-For this drive train, both axes are configured at **7184.222 steps per degree**, with 16 microsteps, a 500 mA hold setting, and a 1200 mA run setting. Use the FRAM table above to match the saved settings to this configuration; different gearing needs its own calculation and travel check.
+For this drive train, both axes are configured at **7184.222 steps per degree**, with 16 microsteps, a 500 mA hold setting, and a 1200 mA run setting. Use the [FRAM settings table](#set-restart-then-verify) during commissioning to match the saved settings to this configuration; different gearing needs its own calculation and travel check.
 
 ### Spliced motor wiring harness
 
@@ -227,12 +209,6 @@ On the **6-pin motor end**, I cut the **red and green wires**: the **second and 
 
 The left-to-right description is orientation-dependent, not a universal pin-numbering rule; viewing the connector from the opposite face reverses the apparent order. Wire colours can also differ between replacement cables. Before connecting a harness, disconnect USB and motor power, identify both motor coil pairs from the motor documentation and continuity measurements, and verify their connections to the PCB's motor outputs. Do not assume that matching wire colours establishes the correct winding connections. Insulate each splice and the unused cut wire ends separately, check for shorts, and provide strain relief.
 
-## Observed guiding
-
-For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. No counterweight is used.
-
-Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average has guiding improved and the standard deviation of min/max guide error I am seeing has tightened. 
-
 ## Belt adjustment
 
 The original 118 mm belts were too slack for the available adjustment. Visible slack was present in the existing belts even when fully adjusted to the extent of the adjustment slots. This was a potential contributor to the backlash experienced by the existing unit. Shorter Gates 2GT belts (2 mm pitch, 10 mm wide) left room to tension them without keeping the motors at the ends of their slots. The lengths that worked for this mount were:
@@ -246,19 +222,9 @@ Confirm belt routing, tooth profile, and tension after installation; avoid over-
 
 A square 42 mm, 12 V electromagnetic spring-applied, electrically released brake from [AliExpress](https://www.aliexpress.com/item/1005009190233217.html?spm=a2g0o.order_list.order_list_main.246.4f391802YLqfFH) fits the RA axis with a lower height profile. With this brake, the motor can be removed without stripping the whole mount; the original brake obstructed removal from the motor cavity.
 
-### Brake operation and foam insert
+### Parts to order
 
-The brake is spring-applied and electrically released. It uses a foam disc sandwiched between two compression plates. With **power off**, the spring mechanism clamps the plates against the foam, holding the motor shaft in place. Applying **12 V** energises the electromagnet, separating the plates and allowing the foam and shaft to rotate freely.
-
-A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
-
-A nut that does not sit flat can make the foam wobble as it rotates. This uneven rotation, or the foam rubbing against the sides of the brake, can cause repeating tracking errors or motor vibration. Check that the nut sits squarely and the foam has clearance throughout a full revolution when the brake is released.
-
-![RA brake diagram showing power-off clamping, powered release, and correct nut orientation](assets/juwei17-ra-brake-operation.svg)
-
-*Conceptual side sections, not to scale. The centre detail shows the nut and grub screw; inspect the actual assembly for fit and clearance.*
-
-### Replacement brake details
+#### Brake
 
 The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store**, was checked on **30 November 2026**. Select the **12 V XM-42**, a metal-bodied square DC electromagnetic spring-applied, electrically released brake for 42 mm motors, advertised as a **static brake**.
 
@@ -271,22 +237,35 @@ The linked AliExpress item **1005009190233217**, sold by **Shop1104805168 Store*
 | Voltage | **12 V** variant |
 | Shaft fit | Check the supplied clamping insert against the motor shaft; a buyer reports that the insert needed fitting for a nominal 5 mm shaft |
 
-Check the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
+Search terms: **XM-42 12 V 42 mm square electromagnetic spring-applied, electrically released brake, 31 mm mounting centres**. Before ordering, check the RA motor's rear shaft, the clamping insert, screw pattern and available clearance, and that the brake is rated for 12 V.
 
-Search terms: **XM-42 12 V 42 mm square electromagnetic spring-applied, electrically released brake, 31 mm mounting centres**. Check the RA motor's rear shaft, clamping insert, screw pattern, and available clearance before ordering.
+#### Connector pigtail
 
-### Brake connector pigtail
+The XM-42 brake has two bare wires and no connector. To connect it to the JUWEI17 brake port, use an **XH2.54-2P male, single-ended 10 cm pigtail**: two pins at **2.54 mm pitch**, with bare wires at the other end.
 
-The XM-42 brake has two bare wires and no connector. To connect it to the JUWEI17 brake port, use an **XH2.54-2P male, single-ended 10 cm pigtail**. The required connector has two pins at **2.54 mm pitch**, with bare wires at the other end. Check the selected variant and compatibility with the existing port before ordering.
+Before ordering, compare the pigtail's housing, pitch and pin count with the old brake's plug, which must mate fully in the board's female brake port. "Male" and "female" labels vary between sellers, so match the housing rather than the label.
 
 **Listing reference:** the eBay listing "XH2.54mm Female Male Single End Electronics Wire Connector Plug Cable 2-12 Pole" from **HomeDIYer-Fastener US** is one source for this part. The selected variant is **XH2.54-2P Male, 10 cm** (red and black wires); the listing price range was USD 5.15-39.38 depending on variant. Search terms: **XH2.54 2P male single end 10cm**.
 
 <p align="center"><img src="assets/xh254-2p-male-pigtail-cropped.png" alt="XH2.54-2P male 10 cm single-ended pigtail from the eBay listing" width="400"></p>
 
-1. Cut the pigtail's bare end to length and strip it. Strip and join it to the brake's two leads with solder and heat-shrink, or a suitable crimp splice, insulating each joint separately.
-2. **Orientation does not matter:** either brake wire can go to either pigtail wire, so there is no polarity to check. Splice the two pairs and insulate each joint.
-3. Check that the plug mates fully in the old brake's female port. The pitch (XH is **2.54 mm**), housing, and pin count must match that port; "male" and "female" labels vary between sellers, so compare the housing with the old brake's plug, or measure its pitch, before ordering.
-4. Provide strain relief, and check for shorts before applying power.
+### Fitting the brake
+
+The brake is spring-applied and electrically released. It uses a foam disc sandwiched between two compression plates. With **power off**, the spring mechanism clamps the plates against the foam, holding the motor shaft in place. Applying **12 V** energises the electromagnet, separating the plates and allowing the foam and shaft to rotate freely.
+
+A hole cut to fit the nut in the centre of the foam couples the disc to the nut, which is secured to the motor shaft by a grub screw. **Do not overtighten the grub screw:** excessive tightening can twist the nut out of alignment and prevent it from lying flat. Inspect both faces of the nut and fit it with the **flattest face down, sitting flush against the motor face**.
+
+A nut that does not sit flat can make the foam wobble as it rotates. This uneven rotation, or the foam rubbing against the sides of the brake, can cause repeating tracking errors or motor vibration. Check that the nut sits squarely and the foam has clearance throughout a full revolution when the brake is released.
+
+![RA brake diagram showing power-off clamping, powered release, and correct nut orientation](assets/juwei17-ra-brake-operation.svg)
+
+*Conceptual side sections, not to scale. The centre detail shows the nut and grub screw; inspect the actual assembly for fit and clearance.*
+
+### Wiring the brake pigtail
+
+1. Before cutting anything, check that the pigtail's plug mates fully in the board's brake port.
+2. Cut the pigtail's bare end to length and strip it and the brake's two leads. There is no polarity: either brake wire can go to either pigtail wire. Join each pair with solder and heat-shrink or a suitable crimp splice, insulating each joint separately.
+3. Provide strain relief, check for shorts, and confirm the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
 
 ## Build
 
@@ -302,6 +281,24 @@ The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push
 The workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
 
 Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
+
+### Using a CI-built image
+
+If you don't want to install the libraries and compile, flash the image from a CI run instead:
+
+1. Open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) and choose a successful run on `main`. The image was compiled from that run's commit.
+2. Under **Artifacts**, download `juwei17-esp32-firmware`. You must be signed in to GitHub, and artifacts expire after 90 days. If they have all expired, [build locally](#building-locally), or ask a maintainer to start the workflow again with **Run workflow**. Extract the zip into a folder of its own, for example `C:\Firmware\juwei17-esp32-firmware`. It should contain `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` (plus `.elf` and `.map` files), and no other firmware.
+3. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
+
+	```powershell
+	arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+	arduino-cli core install esp32:esp32@2.0.17 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+	```
+
+	If the core install fails while downloading `mkspiffs`, see the workflow's prefetch step described above.
+4. Follow [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32), using the `-ImageDirectory` command in step 5.
+
+### Building locally
 
 For a matching local build, install the versions above (the workflow shows the exact installation commands). The helper looks for Arduino CLI in the usual Arduino IDE install location, then on `PATH`. Run it from the repository root:
 
@@ -321,7 +318,7 @@ By default, the helper uses the Arduino15 configuration directory. It does **not
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -CliPath "C:\Tools\arduino-cli.exe" -ConfigFile "C:\Tools\arduino-cli.yaml"
 ```
 
-The helper builds [firmware/OnStepX](firmware/OnStepX) with the ESP32 `huge_app` partition layout and writes images to `build\esp32`. Use `-OutputDirectory` to change that location. Before compilation, it removes the existing application, bootloader and partition-table binaries from the selected output directory. It requires newly produced `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` files before reporting success or uploading. The additional `boot_app0.bin` used during upload is supplied by the installed ESP32 core, not generated by this build. Without `-UploadPort`, it only compiles. It never writes FRAM settings.
+The helper builds [firmware/OnStepX](firmware/OnStepX) with the ESP32 `huge_app` partition layout and writes images to `build\esp32`. Use `-OutputDirectory` to change that location. Before compilation, it removes the existing application, bootloader and partition-table binaries from the selected output directory. It requires newly produced `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` files before reporting success or uploading. The additional `boot_app0.bin` used during upload is supplied by the installed ESP32 core, not generated by this build. Without `-UploadPort`, it only compiles. With `-ImageDirectory`, it skips compilation and uploads an existing image set, such as a [CI-built image](#using-a-ci-built-image). It never writes FRAM settings.
 
 To check the helper without Arduino CLI or a connected mount, run the [regression tests](scripts/tests/build-esp32.Tests.ps1):
 
@@ -329,7 +326,7 @@ To check the helper without Arduino CLI or a connected mount, run the [regressio
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-esp32.Tests.ps1
 ```
 
-These use a mock CLI to check configuration selection, upload arguments, and failure handling, including missing or stale application, bootloader and partition-table binaries. They also verify that a locked old binary, a file used as the output directory, or a directory occupying a binary path stops the helper before compilation or upload. They do not validate the firmware or hardware.
+These use a mock CLI to check configuration selection, upload arguments, and failure handling, including missing or stale application, bootloader and partition-table binaries. They also verify that a locked old binary, a file used as the output directory, or a directory occupying a binary path stops the helper before compilation or upload. They also check that `-ImageDirectory` uploads a complete image set without compiling or changing it, and rejects an incomplete set. They do not validate the firmware or hardware.
 
 ## USB serial speeds
 
@@ -371,7 +368,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 
 	![ESP32 flashing mode: switches 1–3 ON, 4–6 OFF](assets/juwei17-v1-esp32-flash-123-on-456-off.jpg)
 
-3. Build the firmware as described above.
+3. [Build the firmware](#building-locally), or download a [CI-built image](#using-a-ci-built-image).
 
 4. With the DIP switches still in the flashing position, reconnect USB and the board's 12 V supply, then turn on its power switch before uploading. Leave both connected during the upload. The [OnStep Group flashing report](https://onstep.groups.io/g/main/message/58893) also describes using USB and 12 V power during flashing.
 
@@ -389,11 +386,19 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 
 	This recompiles before uploading, uses the selected CLI and configuration for both steps, and uploads at 115200 baud. A compile failure stops the upload; an upload failure is returned as a nonzero exit code.
 
+	To flash a downloaded [CI-built image](#using-a-ci-built-image) instead, pass its extracted folder with `-ImageDirectory`. The helper checks that the application, bootloader and partition-table images are all present, then uploads them at 115200 baud without compiling or modifying them:
+
+	```powershell
+	powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware" -UploadPort "COMx"
+	```
+
+	`-ImageDirectory` requires `-UploadPort` and cannot be combined with `-OutputDirectory`. `-CliPath` and `-ConfigFile` work as above.
+
 6. Wait for the upload to finish successfully. Power off and disconnect USB and the 12 V supply. Return the DIP switches to **normal run mode: 1–4 ON, 5–6 OFF**, as shown below, then reconnect and power the board back on.
 
 	![Normal run mode: switches 1–4 ON, 5–6 OFF](assets/juwei17-v1-normal-run-1234-on-56-off.jpg)
 
-7. Reconnect with your mount-control software and query `:GVN#`. A successful upload does not prove the application booted or that the saved settings are right. Follow the [FRAM procedure](#fram) and UART checks before moving the mount.
+7. Reconnect with your mount-control software and query `:GVN#`. A successful upload does not prove the application booted or that the saved settings are right. Continue with [commissioning](#commissioning) before moving the mount.
 
 ## ESP12 / ESP-12F flashing references
 
@@ -421,13 +426,74 @@ Espressif's [ESP8266 boot-mode guide](https://docs.espressif.com/projects/esptoo
 
 **After ESP12 flashing, power off and disconnect USB and the 12 V supply, restore [normal run mode](#dip-switch-modes) (1–4 ON, 5–6 OFF), then reconnect and power back on.**
 
+## Commissioning
+
+Do these in order, with the mount unloaded. Each stage depends on the one before it: the UART checks need the saved settings in place, and motion tests need both.
+
+<a id="fram"></a>
+### FRAM settings
+
+When runtime axis settings are enabled, the values saved in FRAM take precedence over [Config.h](firmware/OnStepX/Config.h). A firmware upload does not reset them.
+
+Keep home sensing disabled on GPIO21/GPIO22 while they serve the FRAM's I²C bus (see [FRAM wiring](#fram-wiring)).
+
+#### Set, restart, then verify
+
+Use a mount-control application's raw OnStep command facility, or a serial terminal on the normal USB command port (9600 baud by default, with `DEBUG OFF`). Send one command at a time, including the final `#`. These commands and parameter numbers are for the 10.28x source in this repository.
+
+**Order:** save settings → restart → verify persistence (steps 1–6). Then continue with the [UART checks](#checking-uart-communication) and the [unloaded motion test](#test-unloaded-axis-movement).
+
+1. Stop tracking and slewing, unload the mount, and keep it stationary. Query `:GVN#` and confirm the expected firmware version. Record existing axis settings before changing them, especially direction and travel limits.
+2. Send `:SXAC,0#` to enable runtime axis settings. Expect `1` for success; `0` is failure. Restart the controller and reconnect before proceeding, so any pending revert/default settings are handled during initialization. Keep the drivers powered whenever the controller starts.
+3. Read all six parameters in the table below for both axes **before writing anything**. Each read returns `value,min,max,type,name#`; compare the **first field** with the target and the **last field** with the expected name token in the table. These names are literal tokens such as `$8`, not English labels or command parameter numbers. **Stop without writing if any token differs, a read returns a bare `0`, or a response is missing.**
+4. Write any values that differ, using `:SXA1,p,value#` for RA and `:SXA2,p,value#` for DEC. Each write must return `1`. For example, send `:SXA1,1,7184.222#` and `:SXA2,1,7184.222#` to set the axis scales. Use the same format for microsteps and currents in the table.
+
+   Choose the write order from the old values: tracking microsteps must stay at least as large as goto microsteps, and hold current must not exceed run current. Lower goto microsteps before lowering tracking microsteps if needed. Lower hold current before lowering run current, or raise run current before raising hold current. Do not continue past a rejected write.
+
+| Parameter `p` | Setting | Target for both axes | Expected name token | RA read | DEC read |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Steps per degree | 7184.222 | `$1` | `:GXA1,1#` | `:GXA2,1#` |
+| 5 | Tracking microsteps | 16 | `$8` | `:GXA1,5#` | `:GXA2,5#` |
+| 6 | Goto microsteps | 16 | `$9` | `:GXA1,6#` | `:GXA2,6#` |
+| 7 | Hold current setting (mA) | 500 | `$12` | `:GXA1,7#` | `:GXA2,7#` |
+| 8 | Run current setting (mA) | 1200 | `$13` | `:GXA1,8#` | `:GXA2,8#` |
+| 9 | Goto current setting (mA) | 1200 | `$14` | `:GXA1,9#` | `:GXA2,9#` |
+
+`OFF` goto overrides in Config.h resolve to the tracking microsteps and run current when defaults are loaded. Existing FRAM overrides do not automatically follow a later change to those values, so check the goto parameters explicitly.
+
+5. Read all twelve values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
+6. Allow the FRAM writes to finish, then power-cycle the controller and reconnect. Query `:GVN#` again and repeat every read in the table. Check that the values survived the restart. If they did not, investigate FRAM and runtime-settings selection before moving anything.
+
+If an axis read still returns a bare `0` after the first restart, check for disabled runtime settings or a pending axis revert. `:SXA1,R#` / `:SXA2,R#` reset an axis to compiled defaults on the **next boot**, including its direction, limits, and driver settings. Use them only when you intend that full reset, then restart and repeat the checks. A whole-device `NV_WIPE` is not needed for this procedure.
+
+### Checking UART communication
+
+Complete [Set, restart, then verify](#set-restart-then-verify) first, so the axis settings are saved and persistent. Do not test motion until these checks pass.
+
+1. Keep the mount unloaded and stationary, with the drivers powered.
+2. For a diagnostic build, set `DEBUG` to `VERBOSE` in [Extended.config.h](firmware/OnStepX/Extended.config.h) and add `#define MOTOR_DRIVER_DETECT`. Capture the startup log on USB at `SERIAL_DEBUG_BAUD` (230400 in this source); do not use that port for normal mount commands while debugging.
+3. Check the startup messages for **both axes**: RX 23, TX 5, 115200 baud, 16 microsteps, and the intended hold/run/goto settings. Treat missing-driver errors as a failure.
+4. A startup log or moving motor is not proof of two-way UART communication. The legacy driver can fall back to one-way operation. For a positive check, use a UART diagnostic or logic analyser to confirm valid TMC2209 register replies for address 0 and address 1 independently. Read IOIN to identify each TMC2209, check CHOPCONF for the programmed microsteps, and confirm IFCNT increments after a register write (the 8-bit counter wraps). Controller TX echo alone is not a driver reply. OnStep's `:GXA...#` commands in the FRAM procedure read stored settings, not these driver registers.
+5. Return `DEBUG` to `OFF`, remove the diagnostic define, rebuild/upload, and repeat the post-restart settings checks before normal use.
+
+<a id="test-unloaded-axis-movement"></a>
+### Test unloaded axis movement
+
+With settings persistence and two-way UART communication verified, test a small, low-speed movement on each unloaded axis, checking direction and measured travel. Stop if either is wrong; do not try to compensate by changing the steps-per-degree value blindly.
+
+## Observed guiding
+
+For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. No counterweight is used.
+
+Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average has guiding improved and the standard deviation of min/max guide error I am seeing has tightened. 
+
 ## Source layout
 
 - `firmware/OnStepX/` - complete customized OnStepX source, including the JUWEI17 `Config.h`, `Extended.config.h`, and `Pins.Juwei17.h` pinmap.
 - `firmware/OnStepX/LICENSE` - upstream OnStepX GPL license.
-- [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration.
+- [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration, or upload of a CI-built image with `-ImageDirectory`.
 - `assets/` - user-supplied JUWEI17 board and flashing photos.
 
 ## License and attribution
 
-The OnStepX firmware is licensed under GNU GPL version 3 or later; see [`LICENSE`](LICENSE) and `firmware/OnStepX/LICENSE`. OnStepX is by Howard Dutton. The JUWEI17 configuration and board-specific changes are identified in the firmware source. This repository does not include a firmware image or claim that a particular image is currently installed on the mount.
+The OnStepX firmware is licensed under GNU GPL version 3 or later; see [`LICENSE`](LICENSE) and `firmware/OnStepX/LICENSE`. OnStepX is by Howard Dutton. The JUWEI17 configuration and board-specific changes are identified in the firmware source. The repository itself contains no firmware image. CI-built images are compiled from the source at their run's commit. The repository does not claim that any particular image is installed on the mount.
