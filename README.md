@@ -32,6 +32,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 **Firmware**
 - [Build](#build)
   - [Using a CI-built image](#using-a-ci-built-image)
+    - [Flashing with esptool (Linux and macOS)](#flashing-with-esptool-linux-and-macos)
   - [Building locally](#building-locally)
 - [USB serial speeds](#usb-serial-speeds)
 - [DIP-switch modes](#dip-switch-modes)
@@ -280,22 +281,22 @@ The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push
 
 The workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
 
-Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
-
-### Using a CI-built image
-
 Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with a `SHA256SUMS.txt` file, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
 
 ### Using a CI-built image
 
 If you don't want to install the libraries and compile, flash an image built by CI instead:
 
-1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. To check the downloads, compare the output of this command with `SHA256SUMS.txt`:
+1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. To check the downloads, run this from that folder. It checks every file listed in `SHA256SUMS.txt` and reports any that are missing or don't match:
 
    ```powershell
-   Get-FileHash C:\Firmware\juwei17-esp32-firmware\*.bin -Algorithm SHA256
+   Set-Location C:\Firmware\juwei17-esp32-firmware
+   $sums = @(Get-Content SHA256SUMS.txt | Where-Object { $_.Trim() })
+   $bad = foreach ($line in $sums) { $hash, $name = $line.Trim() -split '\s+\*?', 2; if (!(Test-Path -LiteralPath $name) -or (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash -ne $hash) { $name } }
+   if ($sums.Count -lt 3 -or $bad) { Write-Error "Checksum check FAILED: $bad" } else { "All $($sums.Count) checksums match." }
    ```
 
+   On Linux, run `sha256sum -c SHA256SUMS.txt` in the folder instead; on macOS, `shasum -a 256 -c SHA256SUMS.txt`. Don't flash if any file fails.
    For a commit newer than the latest release, open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) instead, choose a successful run on `main`, and download the `juwei17-esp32-firmware` artifact. This route needs a GitHub sign-in, and artifacts expire after 90 days. Extract the zip into a folder of its own. Alongside the three images it also contains `.elf` and `.map` files, which the upload ignores.
 2. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
 
@@ -306,6 +307,32 @@ If you don't want to install the libraries and compile, flash an image built by 
 
    If the core install fails while downloading `mkspiffs`, see the workflow's prefetch step described above.
 3. Follow [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32), using the `-ImageDirectory` command in step 5.
+
+#### Flashing with esptool (Linux and macOS)
+
+The helper script is Windows PowerShell. On Linux or macOS, skip Arduino CLI and flash the release images directly with Espressif's `esptool`. Follow the same [flashing procedure](#flashing-the-juwei17-esp32), but replace step 5 with the commands below. The DIP switches, power, and post-flash checks are unchanged.
+
+1. Install esptool 4.x and download the `boot_app0.bin` that ESP32 core 2.0.17 writes at `0xe000`. Run this in the folder with the release images:
+
+   ```sh
+   python3 -m pip install "esptool>=4.5,<5"
+   curl -LO https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/partitions/boot_app0.bin
+   ```
+
+   Its SHA-256 should be `f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0`.
+2. Find the board's port, usually `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux and `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial-*` on macOS. On Linux, your user may need to be in the `dialout` group. Then flash, replacing the port:
+
+   ```sh
+   python3 -m esptool --chip esp32 --port /dev/ttyUSB0 --baud 115200 \
+     --before default_reset --after hard_reset write_flash -z \
+     --flash_mode dio --flash_freq 80m --flash_size 4MB \
+     0x1000 OnStepX.ino.bootloader.bin \
+     0x8000 OnStepX.ino.partitions.bin \
+     0xe000 boot_app0.bin \
+     0x10000 OnStepX.ino.bin
+   ```
+
+   These offsets, flash settings and the 115200 baud rate match the upload that ESP32 core 2.0.17 runs for this build. The command writes the firmware only; like the helper, it leaves the FRAM settings untouched.
 
 ### Building locally
 
@@ -402,6 +429,8 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
    ```
 
    `-ImageDirectory` requires `-UploadPort` and cannot be combined with `-OutputDirectory`. `-CliPath` and `-ConfigFile` work as above.
+
+   On Linux or macOS, use the [esptool command](#flashing-with-esptool-linux-and-macos) instead.
 
 6. Wait for the upload to finish successfully. Power off and disconnect USB and the 12 V supply. Return the DIP switches to **normal run mode: 1–4 ON, 5–6 OFF**, as shown below, then reconnect and power the board back on.
 
