@@ -60,7 +60,7 @@ The guide follows the order of a real build: physical changes first, then firmwa
    - [400-step motors and harnesses](#400-step-motors).
    - [Belts](#belt-adjustment).
    - [RA brake](#lower-profile-12-v-ra-brake).
-3. Get the ESP32 firmware: download a [CI-built image](#using-a-ci-built-image), which needs no compiler or libraries, or [build it locally](#building-locally).
+3. Get the ESP32 firmware: download the [latest release image](#using-a-ci-built-image), which needs no compiler or libraries, or [build it locally](#building-locally).
 4. [Flash the controller](#flashing-the-juwei17-esp32) using the documented [DIP-switch configuration](#dip-switch-modes).
 5. Commission the mount in this order, without moving it until the last step:
    1. [Set, restart, then verify the FRAM settings](#set-restart-then-verify).
@@ -284,19 +284,28 @@ Successful builds save the images as the `juwei17-esp32-firmware` Actions artifa
 
 ### Using a CI-built image
 
-If you don't want to install the libraries and compile, flash the image from a CI run instead:
+Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with a `SHA256SUMS.txt` file, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI only compiles; it does not upload to a controller or verify boot, UART communication, FRAM settings, or motion.
 
-1. Open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) and choose a successful run on `main`. The image was compiled from that run's commit.
-2. Under **Artifacts**, download `juwei17-esp32-firmware`. You must be signed in to GitHub, and artifacts expire after 90 days. If they have all expired, [build locally](#building-locally), or ask a maintainer to start the workflow again with **Run workflow**. Extract the zip into a folder of its own, for example `C:\Firmware\juwei17-esp32-firmware`. It should contain `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` (plus `.elf` and `.map` files), and no other firmware.
-3. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
+### Using a CI-built image
 
-	```powershell
-	arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-	arduino-cli core install esp32:esp32@2.0.17 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-	```
+If you don't want to install the libraries and compile, flash an image built by CI instead:
 
-	If the core install fails while downloading `mkspiffs`, see the workflow's prefetch step described above.
-4. Follow [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32), using the `-ImageDirectory` command in step 5.
+1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. To check the downloads, compare the output of this command with `SHA256SUMS.txt`:
+
+   ```powershell
+   Get-FileHash C:\Firmware\juwei17-esp32-firmware\*.bin -Algorithm SHA256
+   ```
+
+   For a commit newer than the latest release, open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) instead, choose a successful run on `main`, and download the `juwei17-esp32-firmware` artifact. This route needs a GitHub sign-in, and artifacts expire after 90 days. Extract the zip into a folder of its own. Alongside the three images it also contains `.elf` and `.map` files, which the upload ignores.
+2. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
+
+   ```powershell
+   arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+   arduino-cli core install esp32:esp32@2.0.17 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+   ```
+
+   If the core install fails while downloading `mkspiffs`, see the workflow's prefetch step described above.
+3. Follow [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32), using the `-ImageDirectory` command in step 5.
 
 ### Building locally
 
@@ -348,8 +357,8 @@ These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32
 
 | Mode | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Normal run mode** (owner-confirmed) | ON | ON | ON | ON | OFF | OFF |
-| **ESP32 flashing** (owner-confirmed) | ON | ON | ON | OFF | OFF | OFF |
+| **Normal run mode** (confirmed on my board) | ON | ON | ON | ON | OFF | OFF |
+| **ESP32 flashing** (confirmed on my board) | ON | ON | ON | OFF | OFF | OFF |
 | **ESP12 reference A (unverified)** | OFF | OFF | OFF | ON | ON | ON |
 | **ESP12 reference B (unverified)** | OFF | OFF | ON | ON | ON | ON |
 
@@ -364,9 +373,9 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 1. Connect the JUWEI17 board to the computer with a data-capable USB cable and identify its serial port in Device Manager.
 2. Power off and disconnect **both USB and the 12 V supply** before changing the DIP switches. Set the switch block to the ESP32 flashing position shown below. Check that the board and switch labels match the photo.
 
-	Set **1–3 ON and 4–6 OFF**, as confirmed by the owner and shown in this photo. See the [mode table](#dip-switch-modes) for orientation. Espressif's [ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the chip-level requirement: GPIO0 must be low during reset to enter the serial bootloader. It does not define the JUWEI17 DIP mapping.
+   Set **1–3 ON and 4–6 OFF**, as confirmed on my board and shown in this photo. See the [mode table](#dip-switch-modes) for orientation. Espressif's [ESP32 boot-mode guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) explains the chip-level requirement: GPIO0 must be low during reset to enter the serial bootloader. It does not define the JUWEI17 DIP mapping.
 
-	![ESP32 flashing mode: switches 1–3 ON, 4–6 OFF](assets/juwei17-v1-esp32-flash-123-on-456-off.jpg)
+   ![ESP32 flashing mode: switches 1–3 ON, 4–6 OFF](assets/juwei17-v1-esp32-flash-123-on-456-off.jpg)
 
 3. [Build the firmware](#building-locally), or download a [CI-built image](#using-a-ci-built-image).
 
@@ -374,29 +383,29 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 
 5. Build and upload with the same helper, replacing `COMx` with your board's port:
 
-	```powershell
-	powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -UploadPort "COMx"
-	```
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -UploadPort "COMx"
+   ```
 
-	If you used `-CliPath`, `-ConfigFile`, or `-OutputDirectory` above, pass the same options here. For example:
+   If you used `-CliPath`, `-ConfigFile`, or `-OutputDirectory` above, pass the same options here. For example:
 
-	```powershell
-	powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -CliPath "C:\Tools\arduino-cli.exe" -ConfigFile "C:\Tools\arduino-cli.yaml" -UploadPort "COMx"
-	```
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -CliPath "C:\Tools\arduino-cli.exe" -ConfigFile "C:\Tools\arduino-cli.yaml" -UploadPort "COMx"
+   ```
 
-	This recompiles before uploading, uses the selected CLI and configuration for both steps, and uploads at 115200 baud. A compile failure stops the upload; an upload failure is returned as a nonzero exit code.
+   This recompiles before uploading, uses the selected CLI and configuration for both steps, and uploads at 115200 baud. A compile failure stops the upload; an upload failure is returned as a nonzero exit code.
 
-	To flash a downloaded [CI-built image](#using-a-ci-built-image) instead, pass its extracted folder with `-ImageDirectory`. The helper checks that the application, bootloader and partition-table images are all present, then uploads them at 115200 baud without compiling or modifying them:
+   To flash a downloaded [CI-built image](#using-a-ci-built-image) instead, pass its folder with `-ImageDirectory`. The helper checks that the application, bootloader and partition-table images are all present, then uploads them at 115200 baud without compiling or modifying them:
 
-	```powershell
-	powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware" -UploadPort "COMx"
-	```
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware" -UploadPort "COMx"
+   ```
 
-	`-ImageDirectory` requires `-UploadPort` and cannot be combined with `-OutputDirectory`. `-CliPath` and `-ConfigFile` work as above.
+   `-ImageDirectory` requires `-UploadPort` and cannot be combined with `-OutputDirectory`. `-CliPath` and `-ConfigFile` work as above.
 
 6. Wait for the upload to finish successfully. Power off and disconnect USB and the 12 V supply. Return the DIP switches to **normal run mode: 1–4 ON, 5–6 OFF**, as shown below, then reconnect and power the board back on.
 
-	![Normal run mode: switches 1–4 ON, 5–6 OFF](assets/juwei17-v1-normal-run-1234-on-56-off.jpg)
+   ![Normal run mode: switches 1–4 ON, 5–6 OFF](assets/juwei17-v1-normal-run-1234-on-56-off.jpg)
 
 7. Reconnect with your mount-control software and query `:GVN#`. A successful upload does not prove the application booted or that the saved settings are right. Continue with [commissioning](#commissioning) before moving the mount.
 
@@ -485,15 +494,15 @@ With settings persistence and two-way UART communication verified, test a small,
 
 For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. No counterweight is used.
 
-Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average has guiding improved and the standard deviation of min/max guide error I am seeing has tightened. 
+Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding has improved and the standard deviation of min/max guide error I am seeing has tightened.
 
 ## Source layout
 
 - `firmware/OnStepX/` - complete customized OnStepX source, including the JUWEI17 `Config.h`, `Extended.config.h`, and `Pins.Juwei17.h` pinmap.
 - `firmware/OnStepX/LICENSE` - upstream OnStepX GPL license.
 - [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration, or upload of a CI-built image with `-ImageDirectory`.
-- `assets/` - user-supplied JUWEI17 board and flashing photos.
+- `assets/` - my JUWEI17 board and flashing photos, plus the diagrams referenced in this guide.
 
 ## License and attribution
 
-The OnStepX firmware is licensed under GNU GPL version 3 or later; see [`LICENSE`](LICENSE) and `firmware/OnStepX/LICENSE`. OnStepX is by Howard Dutton. The JUWEI17 configuration and board-specific changes are identified in the firmware source. The repository itself contains no firmware image. CI-built images are compiled from the source at their run's commit. The repository does not claim that any particular image is installed on the mount.
+The OnStepX firmware is licensed under GNU GPL version 3 or later; see [`LICENSE`](LICENSE) and `firmware/OnStepX/LICENSE`. OnStepX is by Howard Dutton. The JUWEI17 configuration and board-specific changes are identified in the firmware source. The repository source contains no firmware image. Release and Actions images are compiled by CI from the source at their tag or commit, which remains available here. The repository does not claim that any particular image is installed on the mount.

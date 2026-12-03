@@ -26,7 +26,7 @@ The driver photos show `RX` and `TX` markings. Here they identify physical pads,
 
 The [BTT module documentation](https://global.bttwiki.com/TMC2209.html) describes J1-4 as the default `PDN_UART` position and J1-5 as an alternate selected by moving a link. Its illustrated pinout is V1.1; it does not prove the V1.3 modules' internal routing or the photographed bridges' continuity. A and B therefore show J1-4/RX and J1-5/TX joined as a photo-based interpretation, pending a power-off measurement on **each** module.
 
-The owner confirms that **MS1 through CLK inclusive (MS1, MS2, RX, TX and CLK) were cut on both RA and DEC modules**. EN, STEP and DIR, and the opposite motor/supply row, were retained. The [pin-cut diagram and installed-module close-up](../README.md#module-pin-cuts-both-axes) document this additional part of the modification. The pads and external solder connections remain on the modules, but the five cut positions must no longer contact the underlying sockets. This isolates the address inputs and bridged UART pads from those socket traces; it does not establish the onboard pulls, strap continuity or resistor value.
+On the photographed board, **MS1 through CLK inclusive (MS1, MS2, RX, TX and CLK) were cut on both RA and DEC modules**. EN, STEP and DIR, and the opposite motor/supply row, were retained. The [pin-cut diagram and installed-module close-up](../README.md#module-pin-cuts-both-axes) document this additional part of the modification. The pads and external solder connections remain on the modules, but the five cut positions must no longer contact the underlying sockets. This isolates the address inputs and bridged UART pads from those socket traces; it does not establish the onboard pulls, strap continuity or resistor value.
 
 This is not a recommendation to add solder bridges indiscriminately. Joining the module pads also joins their socket contacts if both header pins remain fitted or cut stubs still make contact. A socket trace could then bypass the intended TX resistor or connect another GPIO to the bus. The two module pads must not be confused with the ESP32's RX and TX pins: the intended controller circuit still needs RX direct and TX suitably isolated.
 
@@ -91,7 +91,7 @@ The [JUWEI17 pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h#L75) assigns
 
 ### What is established about switch 4
 
-The owner-confirmed [normal run photo](../assets/juwei17-v1-normal-run-1234-on-56-off.jpg) shows **1–4 ON, 5–6 OFF**; the [ESP32 flash photo](../assets/juwei17-v1-esp32-flash-123-on-456-off.jpg) shows **1–3 ON, 4–6 OFF**. Only switch 4 changes. That establishes the operating positions, **not an electrical netlist**.
+The [normal run photo](../assets/juwei17-v1-normal-run-1234-on-56-off.jpg), confirmed on the photographed board, shows **1–4 ON, 5–6 OFF**; the [ESP32 flash photo](../assets/juwei17-v1-esp32-flash-123-on-456-off.jpg) shows **1–3 ON, 4–6 OFF**. Only switch 4 changes. That establishes the operating positions, **not an electrical netlist**.
 
 The available photos do not expose enough PCB routing to establish both switch-4 terminals' connections. The reconstructed schematic excludes the boot/USB switch circuitry. Switch 4 could affect the direction path or boot-control circuitry; its exact function remains unverified. In particular, **ON does not mean GPIO0 HIGH**, and the photos do not prove that switch 4 directly grounds GPIO0 or ties it to 3.3 V.
 
@@ -103,7 +103,7 @@ The available photos do not expose enough PCB routing to establish both switch-4
 4. For a functional boot check, keep the mount unloaded and stationary. Set each mode only while USB and 12 V are disconnected, then reconnect and capture a fresh reset's **ROM boot log at 115200 baud**. Normal run should report `SPI_FAST_FLASH_BOOT`; flashing should report `DOWNLOAD_BOOT` or a comparable download-mode message. This confirms boot selection, not the switch's physical wiring. Serial-terminal DTR/RTS settings can themselves affect reset on boards with auto-reset circuitry.
 5. If the reset-time voltage needs checking, use a suitably connected oscilloscope or logic analyser to observe GPIO0 as reset is released: HIGH for flash boot, LOW for download. A multimeter reading taken after OnStepX starts may instead show the RA direction output. Restore normal run mode before operation.
 
-**Verification status:** firmware assignment and ESP32 boot requirements are source-verified; switch positions are owner-confirmed. Electrical tracing and reset-time measurements of switch 4 require the physical board and have not been performed here.
+**Verification status:** firmware assignment and ESP32 boot requirements are source-verified; switch positions are confirmed on the photographed board. Electrical tracing and reset-time measurements of switch 4 require the physical board and have not been performed here.
 
 ## Sources and comparisons
 
