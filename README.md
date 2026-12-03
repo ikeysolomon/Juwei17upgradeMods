@@ -272,7 +272,7 @@ A nut that does not sit flat can make the foam wobble as it rotates. This uneven
 
 **Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
 
-The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. External actions are pinned to verified commit SHAs. It runs the helper regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
+The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. External actions are pinned to verified commit SHAs. It runs the build-helper and checksum-verifier regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
 
 - Arduino CLI **1.3.1**.
 - ESP32 core **2.0.17**, from `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
@@ -287,16 +287,14 @@ Successful builds save the images as the `juwei17-esp32-firmware` Actions artifa
 
 If you don't want to install the libraries and compile, flash an image built by CI instead:
 
-1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. To check the downloads, run this from that folder. It checks every file listed in `SHA256SUMS.txt` and reports any that are missing or don't match:
+1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. Before flashing, check the downloads with [verify-firmware.ps1](scripts/verify-firmware.ps1), run from the repository root:
 
    ```powershell
-   Set-Location C:\Firmware\juwei17-esp32-firmware
-   $sums = @(Get-Content SHA256SUMS.txt | Where-Object { $_.Trim() })
-   $bad = foreach ($line in $sums) { $hash, $name = $line.Trim() -split '\s+\*?', 2; if (!(Test-Path -LiteralPath $name) -or (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash -ne $hash) { $name } }
-   if ($sums.Count -lt 3 -or $bad) { Write-Error "Checksum check FAILED: $bad" } else { "All $($sums.Count) checksums match." }
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-firmware.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware"
    ```
 
-   On Linux, run `sha256sum -c SHA256SUMS.txt` in the folder instead; on macOS, `shasum -a 256 -c SHA256SUMS.txt`. Don't flash if any file fails.
+   It checks every file listed in `SHA256SUMS.txt`, requires all three images to be listed, and rejects malformed lines or paths outside the folder. It prints `OK`, `MISMATCH`, `MISSING` or `NOT LISTED` for each file and exits with code 1 if anything fails. On Linux, run `sha256sum -c SHA256SUMS.txt` in the folder instead; on macOS, `shasum -a 256 -c SHA256SUMS.txt`. Don't flash if any file fails.
+
    For a commit newer than the latest release, open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) instead, choose a successful run on `main`, and download the `juwei17-esp32-firmware` artifact. This route needs a GitHub sign-in, and artifacts expire after 90 days. Extract the zip into a folder of its own. Alongside the three images it also contains `.elf` and `.map` files, which the upload ignores.
 2. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
 
@@ -363,6 +361,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-es
 ```
 
 These use a mock CLI to check configuration selection, upload arguments, and failure handling, including missing or stale application, bootloader and partition-table binaries. They also verify that a locked old binary, a file used as the output directory, or a directory occupying a binary path stops the helper before compilation or upload. They also check that `-ImageDirectory` uploads a complete image set without compiling or changing it, and rejects an incomplete set. They do not validate the firmware or hardware.
+
+The [checksum-verifier tests](scripts/tests/verify-firmware.Tests.ps1) cover matching, mismatched, missing, unlisted, malformed and path-traversal entries in `SHA256SUMS.txt`:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\verify-firmware.Tests.ps1
+```
+
+When a release is published, CI also runs the verifier on the checksums it generates, before attaching them.
 
 ## USB serial speeds
 
@@ -530,6 +536,8 @@ Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-
 - `firmware/OnStepX/` - complete customized OnStepX source, including the JUWEI17 `Config.h`, `Extended.config.h`, and `Pins.Juwei17.h` pinmap.
 - `firmware/OnStepX/LICENSE` - upstream OnStepX GPL license.
 - [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration, or upload of a CI-built image with `-ImageDirectory`.
+- [scripts/verify-firmware.ps1](scripts/verify-firmware.ps1) - checks downloaded release images against `SHA256SUMS.txt`.
+- [scripts/tests/](scripts/tests) - regression tests for both scripts, run by CI.
 - `assets/` - my JUWEI17 board and flashing photos, plus the diagrams referenced in this guide.
 
 ## License and attribution

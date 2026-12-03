@@ -61,6 +61,9 @@ jobs:
       - name: Test build helper
         run: .\scripts\tests\build-esp32.Tests.ps1
 
+      - name: Test firmware checksum verifier
+        run: .\scripts\tests\verify-firmware.Tests.ps1
+
       - name: Compile JUWEI17 firmware
         run: |
           .\scripts\build-esp32.ps1 -CliPath (Get-Command arduino-cli).Source -ConfigFile $env:ARDUINO_CONFIG_FILE
@@ -80,11 +83,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
       - name: Download compiled firmware
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: juwei17-esp32-firmware
           path: firmware
+
+      - name: Generate and verify checksums
+        run: |
+          set -euo pipefail
+          (cd firmware && sha256sum OnStepX.ino.bin OnStepX.ino.bootloader.bin OnStepX.ino.partitions.bin > SHA256SUMS.txt)
+          pwsh -NoProfile -File scripts/verify-firmware.ps1 -ImageDirectory firmware
 
       - name: Publish release images
         env:
@@ -94,7 +106,6 @@ jobs:
           set -euo pipefail
           cd firmware
           files=(OnStepX.ino.bin OnStepX.ino.bootloader.bin OnStepX.ino.partitions.bin)
-          sha256sum "${files[@]}" > SHA256SUMS.txt
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
           else
