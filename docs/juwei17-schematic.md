@@ -2,11 +2,11 @@
 
 [Open the wiring schematic (SVG)](../assets/juwei17-inferred-schematic.svg)
 
-This is a reconstruction of a third-party upgrade, not the installer's wiring diagram. It covers the ESP32 controller, two BIGTREETECH TMC2209 V1.3 modules and a piggy-backed MB85RC64 FRAM on the photographed JUWEI17 v1 board. It isn't a full map of the factory PCB or a reference for the later Triton Goto board.
+This is my reconstruction of the third-party upgrade on my JUWEI17 v1 board, not the installer's wiring diagram. It covers the ESP32 controller, two BIGTREETECH TMC2209 V1.3 modules and a piggy-backed MB85RC64 FRAM. It isn't a full map of the factory PCB or a reference for the later Triton Goto board.
 
 The [board photos](../README.md#juwei17-board-modifications) show the visible wire routes, while the [OnStepX pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) identifies the GPIO assignments and driver addresses expected by the firmware.
 
-Manufacturer documentation, community reports and related board designs provide additional context for interpreting the photographs. These references help support the reconstruction but cannot establish concealed connections on this particular board. For example, other owners report FRAM on the same I²C bus as the RTC, even when they tap it at different points. The value of the likely UART resistor under the sleeve and the FRAM pin ties under the adhesive are examples of details that still need checking on the hardware.
+Manufacturer documentation, community reports and related board designs provide additional context for interpreting the photographs. These references help support the reconstruction but cannot establish concealed connections on my board. For example, other owners report FRAM on the same I²C bus as the RTC, even when they tap it at different points. The value of the likely UART resistor under the sleeve and the FRAM pin ties under the adhesive are examples of details that still need checking on the hardware.
 
 ## Reading the sheet
 
@@ -24,9 +24,9 @@ The [pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) uses `Serial1` at 1
 
 The driver photos show `RX` and `TX` markings. Here they identify physical pads, not two independent signals from the TMC2209. **Solder appears to bridge these two adjacent pads on each module**, with the green wire attached at the joint. The [solder-detail photo](../assets/juwei17-uart-solder-bridge.jpg) shows this most clearly on the unstrapped module. The lettering is upside down relative to Figure B; orient by the EN/MS1/MS2/RX/TX/CLK/STEP/DIR row, not by the camera angle. The [wiring close-up](../assets/juwei17-wiring-closeup.jpg) suggests the corresponding bridge on the MS1-strapped module, but less sharply. The [board overview](../assets/juwei17-board-overview.jpg) is best for following the shared green wire between modules; the [ESP32/FRAM detail](../assets/juwei17-driver-detail.jpg) is mainly useful for FRAM.
 
-The [BTT module documentation](https://global.bttwiki.com/TMC2209.html) describes J1-4 as the default `PDN_UART` position and J1-5 as an alternate selected by moving a link. Its illustrated pinout is V1.1; it does not prove the V1.3 modules' internal routing or the photographed bridges' continuity. A and B therefore show J1-4/RX and J1-5/TX joined as a photo-based interpretation, pending a power-off measurement on **each** module.
+The [BTT module documentation](https://global.bttwiki.com/TMC2209.html) describes J1-4 as the default `PDN_UART` position and J1-5 as an alternate selected by moving a link. Its illustrated pinout is V1.1; it does not prove the V1.3 modules' internal routing or the continuity of the bridges on my modules. A and B therefore show J1-4/RX and J1-5/TX joined as a photo-based interpretation, pending a power-off measurement on **each** module.
 
-On the photographed board, **MS1 through CLK inclusive (MS1, MS2, RX, TX and CLK) were cut on both RA and DEC modules**. EN, STEP and DIR, and the opposite motor/supply row, were retained. The [pin-cut diagram and installed-module close-up](../README.md#module-pin-cuts-both-axes) document this additional part of the modification. The pads and external solder connections remain on the modules, but the five cut positions must no longer contact the underlying sockets. This isolates the address inputs and bridged UART pads from those socket traces; it does not establish the onboard pulls, strap continuity or resistor value.
+On my board, **MS1 through CLK inclusive (MS1, MS2, RX, TX and CLK) were cut on both RA and DEC modules**. EN, STEP and DIR, and the opposite motor/supply row, were retained. The [pin-cut diagram and installed-module close-up](../README.md#module-pin-cuts-both-axes) document this additional part of the modification. The pads and external solder connections remain on the modules, but the five cut positions must no longer contact the underlying sockets. This isolates the address inputs and bridged UART pads from those socket traces; it does not establish the onboard pulls, strap continuity or resistor value.
 
 This is not a recommendation to add solder bridges indiscriminately. Joining the module pads also joins their socket contacts if both header pins remain fitted or cut stubs still make contact. A socket trace could then bypass the intended TX resistor or connect another GPIO to the bus. The two module pads must not be confused with the ESP32's RX and TX pins: the intended controller circuit still needs RX direct and TX suitably isolated.
 
@@ -37,7 +37,7 @@ This is not a recommendation to add solder bridges indiscriminately. Joining the
 
 The left module's MS1-to-VDD strap fits address 1, provided MS2 is low. The unstrapped right module fits address 0 if both inputs are low. That's the basis for the left/DEC and right/RA labels; confirm them by checking addresses and tracing the motor leads, not by socket position alone. `M0`, `M1` and `M2` are off in the pinmap, so the module and socket establish the address. Both axes share enable on GPIO12.
 
-The [Config.h defaults](../firmware/OnStepX/Config.h) for the upgraded 400-step Moons motors are 16 microsteps, 500 mA hold, 1200 mA run, and 7184.222 steps per degree on both axes. They describe this setup, not every JUWEI17. Follow the [FRAM settings procedure](../README.md#fram) to check which settings are saved and in use.
+The [Config.h defaults](../firmware/OnStepX/Config.h) for the upgraded 400-step Moons motors are 16 microsteps, 500 mA hold, 1200 mA run, and 7184.222 steps per degree on both axes. They describe my setup, not every JUWEI17. Follow the [FRAM settings procedure](../README.md#fram) to check which settings are saved and in use.
 
 ### UART resistor corroboration
 
@@ -51,7 +51,7 @@ The following references were checked on **30 November 2026**. They agree on the
 
 Together, these are good corroboration for specifying **1 kΩ as the nominal isolation resistor in the standard single-wire circuit**. They are not measurements of the JUWEI17 modification. When the driver replies, ESP32 TX remains high; the resistor limits the opposing TX current so the driver can drive the bus low. Without suitable isolation, TX can prevent a valid reply. RX normally also sees the controller's own transmitted request even with the resistor fitted, so an echoed request alone is not proof of a missing resistor or successful two-way communication.
 
-**BTT/module qualification:** some TMC2209 modules already include the isolation resistor on a particular UART pad, as the ESP32-C3 guide notes; the OnStepX guide explicitly identifies this feature on FYSETC v3.1. Do not assume every BTT V1.3 module has that same arrangement, or that a resistor used to select a UART header position is the required 1 kΩ isolation resistor. The [BTT guide](https://global.bttwiki.com/TMC2209.html#pin-setting-of-uart-mode) describes moving a link to select J1-4 or J1-5, rather than establishing the isolation resistance of this photographed installation. With power disconnected, trace the selected pad and measure the actual TX-to-bus path, including any onboard resistor and any bypass through the socket. Do not blindly add another 1 kΩ if suitable isolation is already in that path.
+**BTT/module qualification:** some TMC2209 modules already include the isolation resistor on a particular UART pad, as the ESP32-C3 guide notes; the OnStepX guide explicitly identifies this feature on FYSETC v3.1. Do not assume every BTT V1.3 module has that same arrangement, or that a resistor used to select a UART header position is the required 1 kΩ isolation resistor. The [BTT guide](https://global.bttwiki.com/TMC2209.html#pin-setting-of-uart-mode) describes moving a link to select J1-4 or J1-5, rather than establishing the isolation resistance of my installation. With power disconnected, trace the selected pad and measure the actual TX-to-bus path, including any onboard resistor and any bypass through the socket. Do not blindly add another 1 kΩ if suitable isolation is already in that path.
 
 ## C: FRAM on the RTC bus
 
@@ -91,7 +91,7 @@ The [JUWEI17 pinmap](../firmware/OnStepX/src/pinmaps/Pins.Juwei17.h#L75) assigns
 
 ### What is established about switch 4
 
-The [normal run photo](../assets/juwei17-v1-normal-run-1234-on-56-off.jpg), confirmed on the photographed board, shows **1–4 ON, 5–6 OFF**; the [ESP32 flash photo](../assets/juwei17-v1-esp32-flash-123-on-456-off.jpg) shows **1–3 ON, 4–6 OFF**. Only switch 4 changes. That establishes the operating positions, **not an electrical netlist**.
+The [normal run photo](../assets/juwei17-v1-normal-run-1234-on-56-off.jpg), confirmed on my board, shows **1–4 ON, 5–6 OFF**; the [ESP32 flash photo](../assets/juwei17-v1-esp32-flash-123-on-456-off.jpg) shows **1–3 ON, 4–6 OFF**. Only switch 4 changes. That establishes the operating positions, **not an electrical netlist**.
 
 The available photos do not expose enough PCB routing to establish both switch-4 terminals' connections. The reconstructed schematic excludes the boot/USB switch circuitry. Switch 4 could affect the direction path or boot-control circuitry; its exact function remains unverified. In particular, **ON does not mean GPIO0 HIGH**, and the photos do not prove that switch 4 directly grounds GPIO0 or ties it to 3.3 V.
 
@@ -103,7 +103,7 @@ The available photos do not expose enough PCB routing to establish both switch-4
 4. For a functional boot check, keep the mount unloaded and stationary. Set each mode only while USB and 12 V are disconnected, then reconnect and capture a fresh reset's **ROM boot log at 115200 baud**. Normal run should report `SPI_FAST_FLASH_BOOT`; flashing should report `DOWNLOAD_BOOT` or a comparable download-mode message. This confirms boot selection, not the switch's physical wiring. Serial-terminal DTR/RTS settings can themselves affect reset on boards with auto-reset circuitry.
 5. If the reset-time voltage needs checking, use a suitably connected oscilloscope or logic analyser to observe GPIO0 as reset is released: HIGH for flash boot, LOW for download. A multimeter reading taken after OnStepX starts may instead show the RA direction output. Restore normal run mode before operation.
 
-**Verification status:** firmware assignment and ESP32 boot requirements are source-verified; switch positions are confirmed on the photographed board. Electrical tracing and reset-time measurements of switch 4 require the physical board and have not been performed here.
+**Verification status:** firmware assignment and ESP32 boot requirements are source-verified; switch positions are confirmed on my board. Electrical tracing and reset-time measurements of switch 4 require the physical board, and I haven't done them yet.
 
 ## Sources and comparisons
 

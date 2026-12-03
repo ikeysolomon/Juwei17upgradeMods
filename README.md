@@ -4,11 +4,11 @@ This repository documents a modified JUWEI17 v1 mount running OnStepX 10.28x. It
 
 The documented modifications include TMC2209 UART control, FRAM-based settings storage, 400-step motors, shorter drive belts and a lower-profile RA brake.
 
-The guide is based on a working, physically modified mount. Photographs, firmware configuration and supporting references document the installation, with uncertain or unverified hardware connections identified separately. The firmware source is based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`.
+The guide is based on my working, physically modified mount. Photographs, firmware configuration and supporting references document my installation, with uncertain or unverified hardware connections identified separately. The firmware source is based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`.
 
 **Board compatibility:** these instructions apply to the original JUWEI17 v1 PCB, not the newer Triton Goto collaboration board.
 
-> **Before moving the mount:** this setup uses `7184.222` steps per degree on both axes. Uploading firmware does not replace existing runtime settings. Follow the [FRAM procedure](#fram), restart the controller, and check the saved settings again before testing motion.
+> **Before moving the mount:** my setup uses `7184.222` steps per degree on both axes. Uploading firmware does not replace existing runtime settings. Follow the [FRAM procedure](#fram), restart the controller, and check the saved settings again before testing motion.
 
 ## Contents
 
@@ -114,13 +114,13 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
-**Driver-pad bridges:** the photos show apparent solder bridges between the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. The MS1-through-CLK header pins were cut on both modules to isolate those positions from the sockets. Check that no remaining pin stub contacts its socket and that ESP32 TX reaches the bus through the isolation resistor. The [schematic guide](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses) contains the detailed photo assessment and power-off checks.
+**Driver-pad bridges:** the photos show apparent solder bridges between the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. On my board, the MS1-through-CLK header pins were cut on both modules to isolate those positions from the sockets. Check that no remaining pin stub contacts its socket and that ESP32 TX reaches the bus through the isolation resistor. The [schematic guide](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses) contains the detailed photo assessment and power-off checks.
 
 **1 kΩ is the nominal isolation resistor value for this standard UART arrangement.** It lets the driver pull the shared line low to reply while ESP32 TX idles high. The resistor under this board's sleeve has not been measured. See the [schematic guide's references and module-specific checks](docs/juwei17-schematic.md#uart-resistor-corroboration) to check whether a module already provides suitable isolation before adding an external resistor.
 
 ### Module pin cuts (both axes)
 
-As part of the UART modification, the pins from **MS1 down to CLK, inclusive**, were cut on **both BTT TMC2209 V1.3 modules (RA and DEC)**. This is a group of **five consecutive pins on one side only: MS1, MS2, RX, TX, and CLK**. EN, STEP, and DIR on that same side were retained, as was the entire opposite row of motor-output and supply pins.
+As part of the UART modification on my board, the pins from **MS1 down to CLK, inclusive**, were cut on **both BTT TMC2209 V1.3 modules (RA and DEC)**. This is a group of **five consecutive pins on one side only: MS1, MS2, RX, TX, and CLK**. EN, STEP, and DIR on that same side were retained, as was the entire opposite row of motor-output and supply pins.
 
 ![BTT TMC2209 V1.3 pin-cut diagram: cut MS1, MS2, RX, TX and CLK on both modules; retain all other header pins](assets/juwei17-tmc2209-pin-cuts.svg)
 
@@ -353,7 +353,7 @@ The ESP32's **ROM boot messages also use 115200 baud**, independently of the OnS
 
 ## DIP-switch modes
 
-These settings describe the photographed **JUWEI17 v1 board**, not generic ESP32/ESP8266 settings or other board revisions. Orient the bank with the printed `ON` label above it and switches **1–6 left to right**. **ON is toward the printed `ON` label (up in these photos); OFF is away from it.**
+These settings describe my **JUWEI17 v1 board**, shown in the photos, not generic ESP32/ESP8266 settings or other board revisions. Orient the bank with the printed `ON` label above it and switches **1–6 left to right**. **ON is toward the printed `ON` label (up in these photos); OFF is away from it.**
 
 | Mode | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -492,9 +492,9 @@ With settings persistence and two-way UART communication verified, test a small,
 
 ## Observed guiding
 
-For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. No counterweight is used.
+For payload context, my rig is an Askar 65PHQ with a ZWO ASI585MC Pro, ASIAIR, Askar OAG with an ASI290MM Mini guide camera, and a ZWO EAF. I don't use a counterweight.
 
-Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. Conditions and measurement details were not recorded, so treat them as experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding has improved and the standard deviation of min/max guide error I am seeing has tightened.
+Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-0.4 arcsec spread). After the modifications it averages 0.6 arcsec RMS (+/-0.3 arcsec spread). These are informal observations, not a controlled comparison. I didn't record conditions or measurement details, so treat them as my experience with this setup rather than a promised improvement. However, I can distinctly say that the average guiding has improved and the standard deviation of min/max guide error I am seeing has tightened.
 
 ## Source layout
 
