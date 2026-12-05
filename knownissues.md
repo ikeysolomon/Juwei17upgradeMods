@@ -25,7 +25,7 @@ The datasheet identifies analogue scaling as the default. Firmware can change th
 
 [Config.h](firmware/OnStepX/Config.h) selects TMC2209 step/dir drivers with UART enabled for both axes. [Extended.config.h](firmware/OnStepX/Extended.config.h) enables hardware UART, and the [JUWEI17 pinmap](firmware/OnStepX/src/pinmaps/Pins.Juwei17.h) selects `Serial1`, RX GPIO 23, TX GPIO 5, 115200 baud, and addresses 0 for RA and 1 for DEC.
 
-This configuration selects the **legacy step/dir** TMC2209 implementation, not the separate `tmcStepper` step/dir path. During initialization, the [legacy source](firmware/OnStepX/src/lib/axis/motor/stepDir/tmc/legacy/tmc2209/Tmc2209.cpp) calls:
+This configuration selects the **legacy step/dir** TMC2209 implementation, not the separate `tmcStepper` step/dir path. It retains the default OnStepX legacy behavior rather than introducing a JUWEI17-specific change. During initialization, the [legacy source](firmware/OnStepX/src/lib/axis/motor/stepDir/tmc/legacy/tmc2209/Tmc2209.cpp) calls:
 
 ```cpp
 driver->useExternalSenseResistors();
