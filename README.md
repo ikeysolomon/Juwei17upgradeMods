@@ -46,6 +46,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 - [Test unloaded axis movement](#test-unloaded-axis-movement)
 
 **Results and reference**
+- [Known issues and verification limits](knownissues.md)
 - [Observed guiding](#observed-guiding)
 - [Source layout](#source-layout)
 - [License and attribution](#license-and-attribution)
