@@ -332,7 +332,7 @@ The helper script is Windows PowerShell. On Linux or macOS, skip Arduino CLI and
 
    These offsets, flash settings and the 115200 baud rate match the upload that ESP32 core 2.0.17 runs for this build. The command writes the firmware only; like the helper, it leaves the FRAM settings untouched.
 
-   CI runs this command against an emulated ESP32 (Espressif's QEMU) through [flash-emulator.sh](scripts/tests/flash-emulator.sh), with only the port changed. It checks that esptool verifies all four regions and that the emulated chip then boots the application from flash. The emulator has no Bluetooth controller, so the application stops when OnStepX starts Bluetooth; on a real board it continues.
+   CI runs this command against an emulated ESP32 (Espressif's QEMU) through [flash-emulator.sh](scripts/tests/flash-emulator.sh), with only the port changed. It checks that esptool verifies all four regions and that the first nonblank output after ROM entry is `MSG: OnStepX, application starting`. The JUWEI17 firmware emits this marker on the boot UART when it enters `setup()`, even with debug logging disabled. A ROM reset banner, unrelated output, or missing marker fails the test. This proves application entry, not completed initialization: the emulator has no Bluetooth controller, so the application stops when OnStepX starts Bluetooth; on a real board it continues.
 
 ### Building locally
 

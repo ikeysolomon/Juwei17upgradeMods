@@ -4,6 +4,7 @@
 # Needs QEMU (Espressif's qemu-system-xtensa) and PYTHON (with esptool 4.x) in the environment.
 set -euo pipefail
 
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 image_dir=$(cd "$1" && pwd)
 qemu=${QEMU:?Set QEMU to Espressif qemu-system-xtensa}
 python=${PYTHON:-python3}
@@ -59,12 +60,6 @@ if grep -Eq "invalid header|No bootable app|Failed to verify|image at 0x10000 ha
   echo "The bootloader rejected the flashed partition table or application" >&2
   exit 1
 fi
-# The Arduino bootloader prints nothing, so the first output after the ROM's entry line comes from the
-# application. A ROM banner there instead would mean the chip reset without the application running.
-if ! awk '/^entry 0x/ && !found { found = 1; next }
-  found && NF { result = ($0 ~ /^ets /); decided = 1; exit }
-  END { exit decided ? result : 1 }' boot.txt; then
-  echo "The application produced no output after the bootloader started it" >&2
-  exit 1
-fi
-echo "PASS: the README esptool command wrote and verified all four regions, and the emulated ESP32 booted the application."
+# The Arduino bootloader is silent; require the application's own setup-entry marker.
+awk -f "$script_dir/check-emulator-start.awk" boot.txt
+echo "PASS: the README esptool command wrote and verified all four regions, and the emulated ESP32 entered OnStepX setup."

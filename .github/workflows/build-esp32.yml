@@ -101,6 +101,9 @@ jobs:
           name: juwei17-esp32-firmware
           path: firmware
 
+      - name: Test emulator startup signature checker
+        run: bash scripts/tests/flash-emulator.Tests.sh
+
       - name: Install esptool and Espressif QEMU
         run: |
           set -euo pipefail

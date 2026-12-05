@@ -49,6 +49,9 @@
 
 #include "src/Common.h"
 #include "src/Validate.h"
+#if defined(ESP32) && PINMAP == JUWEI17
+  #include <rom/ets_sys.h>
+#endif
 #include "src/lib/nv/Nv.h"
 #include "src/lib/analog/Analog.h"
 #include "src/lib/sense/Sense.h"
@@ -68,6 +71,11 @@ void sensesPoll() {
 }
 
 void setup() {
+  #if defined(ESP32) && PINMAP == JUWEI17
+    // Use the boot UART before command-channel initialization, even with DEBUG OFF.
+    ets_printf("MSG: OnStepX, application starting\n");
+  #endif
+
   #if ADDON_SELECT_PIN != OFF
     pinMode(ADDON_SELECT_PIN, OUTPUT);
     digitalWrite(ADDON_SELECT_PIN, HIGH);
