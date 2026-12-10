@@ -49,6 +49,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 - [Known issues and verification limits](knownissues.md)
 - [Observed guiding](#observed-guiding)
 - [Source layout](#source-layout)
+- [Contributing](#contributing)
 - [License and attribution](#license-and-attribution)
 
 ## Getting started
@@ -544,6 +545,12 @@ Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-
 - [scripts/verify-firmware.ps1](scripts/verify-firmware.ps1) - checks downloaded release images against `SHA256SUMS.txt`.
 - [scripts/tests/](scripts/tests) - regression tests for both scripts, run by CI under Windows PowerShell 5.1 and PowerShell 7, and the emulated-ESP32 flash test.
 - `assets/` - my JUWEI17 board and flashing photos, plus the diagrams referenced in this guide.
+
+## Contributing
+
+Contributions are welcome and appreciated, from documentation corrections and wiring clarifications to firmware and build improvements.
+
+Open an issue to report a problem or suggest an improvement, or submit a pull request with your changes. For hardware or firmware reports, please include your board revision, firmware version or commit, and what you observed. If a hardware change hasn't been tested on a physical mount, please say so.
 
 ## License and attribution
 
