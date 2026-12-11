@@ -72,6 +72,11 @@ exit 0
     Assert-True ($calls[0] -contains "--config-dir") "Default Arduino15 selection was lost."
     Assert-True ($calls[0] -notcontains "--config-file") "An unrelated TEMP configuration was loaded."
     Assert-True (Test-Path -LiteralPath (Join-Path $imageDirectory "OnStepX.ino.bin")) "Compile output path was not preserved."
+    $generatedSums = [System.IO.File]::ReadAllText((Join-Path $imageDirectory "SHA256SUMS.txt"))
+    $expectedSums = (@("OnStepX.ino.bin", "OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin") | ForEach-Object {
+        "{0}  {1}`n" -f (Get-FileHash -LiteralPath (Join-Path $imageDirectory $_) -Algorithm SHA256).Hash.ToLowerInvariant(), $_
+    }) -join ""
+    Assert-True ($generatedSums -eq $expectedSums) "A successful build must write SHA256SUMS.txt in sha256sum format with LF endings."
 
     $calls = @(Invoke-Helper -Options @("-OutputDirectory", $imageDirectory, "-UploadPort", "COM42"))
     Assert-True ($calls.Count -eq 2) "Default configuration must support upload."
@@ -111,10 +116,13 @@ exit 0
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a binary must not upload."
 
     $staleImage = Join-Path $missingImageDirectory "OnStepX.ino.bin"
+    $staleSums = Join-Path $missingImageDirectory "SHA256SUMS.txt"
     Set-Content -LiteralPath $staleImage -Value "stale firmware"
+    Set-Content -LiteralPath $staleSums -Value "stale checksums"
     $calls = @(Invoke-Helper -Options @("-OutputDirectory", $missingImageDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Build completed without producing")
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "compile") "A successful compile without a new binary must not upload a stale image."
     Assert-True (!(Test-Path -LiteralPath $staleImage)) "The stale binary was not removed."
+    Assert-True (!(Test-Path -LiteralPath $staleSums)) "The stale SHA256SUMS.txt was not removed."
     $env:JUWEI_TEST_SKIP_OUTPUT = ""
 
     Set-Content -LiteralPath $staleImage -Value "stale firmware"
@@ -158,9 +166,23 @@ exit 0
 
     $artifactDirectory = Join-Path $testRoot "downloaded artifact"
     New-Item -ItemType Directory -Path $artifactDirectory | Out-Null
-    foreach ($fileName in @("OnStepX.ino.bin", "OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin")) {
+    $artifactNames = @("OnStepX.ino.bin", "OnStepX.ino.bootloader.bin", "OnStepX.ino.partitions.bin")
+    foreach ($fileName in $artifactNames) {
         Set-Content -LiteralPath (Join-Path $artifactDirectory $fileName) -Value "artifact firmware"
     }
+    $artifactSums = Join-Path $artifactDirectory "SHA256SUMS.txt"
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "SHA256SUMS.txt was not found")
+    Assert-True ($calls.Count -eq 0) "A prebuilt image set without SHA256SUMS.txt must not be uploaded."
+
+    $artifactNames | ForEach-Object {
+        "{0}  {1}" -f (Get-FileHash -LiteralPath (Join-Path $artifactDirectory $_) -Algorithm SHA256).Hash.ToLowerInvariant(), $_
+    } | Set-Content -LiteralPath $artifactSums
+    $goodImage = Get-Content -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin") -Raw
+    Set-Content -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin") -Value "tampered firmware"
+    $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Checksum verification failed")
+    Assert-True ($calls.Count -eq 0) "A prebuilt image set with a checksum mismatch must not be uploaded."
+    Set-Content -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin") -Value $goodImage -NoNewline
+
     $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42"))
     Assert-True ($calls.Count -eq 1 -and $calls[0][0] -eq "upload") "A prebuilt image must be uploaded without compiling."
     Assert-True ($calls[0][[Array]::IndexOf($calls[0], "--input-dir") + 1] -eq $artifactDirectory) "Prebuilt upload used a different image directory."
@@ -177,7 +199,7 @@ exit 0
     $calls = @(Invoke-Helper -Options @("-ImageDirectory", $artifactDirectory, "-UploadPort", "COM42") -ExpectedExit 1 -ExpectedError "Image directory is missing")
     Assert-True ($calls.Count -eq 0) "An incomplete prebuilt image set must not be uploaded."
     Assert-True (Test-Path -LiteralPath (Join-Path $artifactDirectory "OnStepX.ino.bin")) "An incomplete prebuilt image set was modified."
-    Write-Output "PASS: build/upload configuration, paths with spaces, failure propagation, missing/stale/locked binaries, required firmware outputs, invalid output paths, missing configuration, and prebuilt image upload."
+    Write-Output "PASS: build/upload configuration, paths with spaces, failure propagation, missing/stale/locked binaries, required firmware outputs, generated checksums, invalid output paths, missing configuration, and checksum-gated prebuilt image upload."
 }
 finally {
     foreach ($name in $savedEnvironment.Keys) {

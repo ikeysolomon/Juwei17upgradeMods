@@ -308,13 +308,13 @@ The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push
 
 The Arduino data directory, which holds the installed ESP32 core and toolchains, is cached between runs. On a cache miss, the workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
 
-Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with a `SHA256SUMS.txt` file, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI also flashes each build into an emulated ESP32 with the [esptool command](#flashing-with-esptool-linux-and-macos) below and checks that the application starts; a release is published only if that passes. CI does not upload to a real controller or verify UART communication, FRAM settings, or motion.
+Successful builds save the images, with a `SHA256SUMS.txt` file, as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with their `SHA256SUMS.txt`, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI also flashes each build into an emulated ESP32 with the [esptool command](#flashing-with-esptool-linux-and-macos) below and checks that the application starts; a release is published only if that passes. CI does not upload to a real controller or verify UART communication, FRAM settings, or motion.
 
 ### Using a CI-built image
 
 If you don't want to install the libraries and compile, flash an image built by CI instead:
 
-1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. Before flashing, check the downloads with [verify-firmware.ps1](scripts/verify-firmware.ps1), run from the repository root:
+1. Open the [latest release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases/latest) and download `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin`, `OnStepX.ino.partitions.bin` and `SHA256SUMS.txt` into a folder of their own, for example `C:\Firmware\juwei17-esp32-firmware`. Release downloads need no GitHub sign-in and do not expire. The images were compiled from the release's tagged commit. The upload helper in step 3 checks the downloads with [verify-firmware.ps1](scripts/verify-firmware.ps1) and refuses to flash if any check fails. To check them separately, run from the repository root:
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-firmware.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware"
@@ -322,7 +322,7 @@ If you don't want to install the libraries and compile, flash an image built by 
 
    It checks every file listed in `SHA256SUMS.txt` and requires exactly the three images to be listed, each once. It rejects malformed lines, paths outside the folder, and any other listed file. It prints `OK`, `MISMATCH`, `MISSING`, `NOT LISTED` or `UNEXPECTED` for each file and exits with code 1 if anything fails. On Linux, run `sha256sum -c SHA256SUMS.txt` in the folder instead; on macOS, `shasum -a 256 -c SHA256SUMS.txt`. Don't flash if any file fails.
 
-   For a commit newer than the latest release, open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) instead, choose a successful run on `main`, and download the `juwei17-esp32-firmware` artifact. This route needs a GitHub sign-in, and artifacts expire after 90 days. Extract the zip into a folder of its own. Alongside the three images it also contains `.elf` and `.map` files, which the upload ignores.
+   For a commit newer than the latest release, open [Actions → Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml) instead, choose a successful run on `main`, and download the `juwei17-esp32-firmware` artifact. This route needs a GitHub sign-in, and artifacts expire after 90 days. Extract the zip into a folder of its own. Alongside the three images and `SHA256SUMS.txt` it also contains `.elf` and `.map` files, which the upload and checksum check ignore. The artifact's checksums detect a corrupted or mixed-up download, but because they come from the same zip they don't prove where it came from.
 2. Install Arduino CLI and the ESP32 core only. The Rtc and TMC2209 libraries are needed only for compiling. The upload uses the core's `esptool` and its `boot_app0.bin`:
 
    ```powershell
@@ -382,7 +382,7 @@ By default, the helper uses the Arduino15 configuration directory. It does **not
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -CliPath "C:\Tools\arduino-cli.exe" -ConfigFile "C:\Tools\arduino-cli.yaml"
 ```
 
-The helper builds [firmware/OnStepX](firmware/OnStepX) with the ESP32 `huge_app` partition layout and writes images to `build\esp32`. Use `-OutputDirectory` to change that location. Before compilation, it removes the existing application, bootloader and partition-table binaries from the selected output directory. It requires newly produced `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` files before reporting success or uploading. The additional `boot_app0.bin` used during upload is supplied by the installed ESP32 core, not generated by this build. Without `-UploadPort`, it only compiles. With `-ImageDirectory`, it skips compilation and uploads an existing image set, such as a [CI-built image](#using-a-ci-built-image). It never writes FRAM settings.
+The helper builds [firmware/OnStepX](firmware/OnStepX) with the ESP32 `huge_app` partition layout and writes images to `build\esp32`. Use `-OutputDirectory` to change that location. Before compilation, it removes the existing application, bootloader and partition-table binaries from the selected output directory. It requires newly produced `OnStepX.ino.bin`, `OnStepX.ino.bootloader.bin` and `OnStepX.ino.partitions.bin` files before reporting success or uploading, and writes their checksums to `SHA256SUMS.txt` in the same folder. The additional `boot_app0.bin` used during upload is supplied by the installed ESP32 core, not generated by this build. Without `-UploadPort`, it only compiles. With `-ImageDirectory`, it skips compilation and uploads an existing image set, such as a [CI-built image](#using-a-ci-built-image), only if every image matches the folder's `SHA256SUMS.txt`. It never writes FRAM settings.
 
 To check the helper without Arduino CLI or a connected mount, run the [regression tests](scripts/tests/build-esp32.Tests.ps1):
 
@@ -390,7 +390,7 @@ To check the helper without Arduino CLI or a connected mount, run the [regressio
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\build-esp32.Tests.ps1
 ```
 
-These use a mock CLI to check configuration selection, upload arguments, and failure handling, including missing or stale application, bootloader and partition-table binaries. They also verify that a locked old binary, a file used as the output directory, or a directory occupying a binary path stops the helper before compilation or upload. They also check that `-ImageDirectory` uploads a complete image set without compiling or changing it, and rejects an incomplete set. They do not validate the firmware or hardware.
+These use a mock CLI to check configuration selection, upload arguments, and failure handling, including missing or stale application, bootloader and partition-table binaries. They also verify that a locked old binary, a file used as the output directory, or a directory occupying a binary path stops the helper before compilation or upload. They also check that a build writes `SHA256SUMS.txt`, and that `-ImageDirectory` uploads a complete, checksum-verified image set without compiling or changing it, and rejects an incomplete set, a missing `SHA256SUMS.txt` or a checksum mismatch before invoking the CLI. They do not validate the firmware or hardware.
 
 The [checksum-verifier tests](scripts/tests/verify-firmware.Tests.ps1) cover matching, mismatched, missing, unlisted, duplicate, unexpected, malformed and path-traversal entries in `SHA256SUMS.txt`:
 
@@ -458,7 +458,7 @@ Only **switch 4** changes between normal run mode and ESP32 flashing. The two un
 
    This recompiles before uploading, uses the selected CLI and configuration for both steps, and uploads at 115200 baud. A compile failure stops the upload; an upload failure is returned as a nonzero exit code.
 
-   To flash a downloaded [CI-built image](#using-a-ci-built-image) instead, pass its folder with `-ImageDirectory`. The helper checks that the application, bootloader and partition-table images are all present, then uploads them at 115200 baud without compiling or modifying them:
+   To flash a downloaded [CI-built image](#using-a-ci-built-image) instead, pass its folder with `-ImageDirectory`. The helper checks that the application, bootloader and partition-table images are all present and match the folder's `SHA256SUMS.txt`, then uploads them at 115200 baud without compiling or modifying them. If `SHA256SUMS.txt` is missing or any check fails, it stops without uploading:
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-esp32.ps1 -ImageDirectory "C:\Firmware\juwei17-esp32-firmware" -UploadPort "COMx"
@@ -565,8 +565,8 @@ Before the modifications guiding was roughly averaging 0.9 arcsec RMS (about +/-
 
 - `firmware/OnStepX/` - complete customized OnStepX source, including the JUWEI17 `Config.h`, `Extended.config.h`, and `Pins.Juwei17.h` pinmap.
 - `firmware/OnStepX/LICENSE` - upstream OnStepX GPL license.
-- [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration, or upload of a CI-built image with `-ImageDirectory`.
-- [scripts/verify-firmware.ps1](scripts/verify-firmware.ps1) - checks downloaded release images against `SHA256SUMS.txt`.
+- [scripts/build-esp32.ps1](scripts/build-esp32.ps1) - ESP32 build helper, with optional upload using the same CLI and configuration, or checksum-verified upload of a CI-built image with `-ImageDirectory`.
+- [scripts/verify-firmware.ps1](scripts/verify-firmware.ps1) - checks release or artifact images against `SHA256SUMS.txt`; also run by `build-esp32.ps1 -ImageDirectory` before uploading.
 - [scripts/tests/](scripts/tests) - regression tests for both scripts, run by CI under Windows PowerShell 5.1 and PowerShell 7, and the emulated-ESP32 flash test.
 - `assets/` - my JUWEI17 board and flashing photos, plus the diagrams referenced in this guide.
 

@@ -65,11 +65,13 @@ if ((Test-Path -LiteralPath $OutputDirectory) -and !(Test-Path -LiteralPath $Out
     throw "Output directory is not a directory: $OutputDirectory"
 }
 
-$images = @(
+$imageNames = @(
     "OnStepX.ino.bin"
     "OnStepX.ino.bootloader.bin"
     "OnStepX.ino.partitions.bin"
-) | ForEach-Object { Join-Path $OutputDirectory $_ }
+)
+$images = $imageNames | ForEach-Object { Join-Path $OutputDirectory $_ }
+$sumsFile = Join-Path $OutputDirectory "SHA256SUMS.txt"
 
 if ($usePrebuiltImages) {
     # Prebuilt images are uploaded as supplied; never delete or rebuild them.
@@ -78,10 +80,16 @@ if ($usePrebuiltImages) {
             throw "Image directory is missing $outputImage"
         }
     }
+    $verifier = Join-Path $PSScriptRoot "verify-firmware.ps1"
+    $shell = (Get-Process -Id $PID).Path
+    & $shell -NoProfile -ExecutionPolicy Bypass -File $verifier -ImageDirectory $OutputDirectory
+    if ($LASTEXITCODE -ne 0) {
+        throw "Checksum verification failed for $OutputDirectory; not uploading."
+    }
     Write-Output "PREBUILT_IMAGE=$image"
 }
 else {
-    foreach ($outputImage in $images) {
+    foreach ($outputImage in @($images) + $sumsFile) {
         if (Test-Path -LiteralPath $outputImage) {
             if (!(Test-Path -LiteralPath $outputImage -PathType Leaf)) {
                 throw "Build output path is not a file: $outputImage"
@@ -101,6 +109,13 @@ else {
             throw "Build completed without producing $outputImage"
         }
     }
+
+    # sha256sum format with LF endings, so sha256sum -c and verify-firmware.ps1 both accept it.
+    $sums = foreach ($name in $imageNames) {
+        "{0}  {1}`n" -f (Get-FileHash -LiteralPath (Join-Path $OutputDirectory $name) -Algorithm SHA256).Hash.ToLowerInvariant(), $name
+    }
+    $sumsPath = Join-Path (Resolve-Path -LiteralPath $OutputDirectory).Path "SHA256SUMS.txt"
+    [System.IO.File]::WriteAllText($sumsPath, ($sums -join ""), (New-Object System.Text.UTF8Encoding $false))
 
     Write-Output "BUILD_IMAGE=$image"
 }
