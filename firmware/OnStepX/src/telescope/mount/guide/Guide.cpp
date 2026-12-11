@@ -32,7 +32,6 @@ void Guide::init() {
   nvKey = nv().kv().computeKey("GUIDE_SETTINGS");
   if (!nv().kv().getOrInit(nvKey, settings.pulseRateSelect)) { DLF("WRN: Nv, init failed for GUIDE_SETTINGS"); }
 
-  // JUWEI17: stock OnStepX uses GR_20X here. Keep this when merging upstream.
   settings.axis1RateSelect = GR_1X;
   settings.axis2RateSelect = GR_1X;
   settings.pulseRateSelect = constrain(settings.pulseRateSelect, GR_QUARTER, GR_1X);

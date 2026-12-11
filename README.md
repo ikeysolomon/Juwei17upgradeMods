@@ -4,7 +4,7 @@ This repository documents a modified JUWEI17 v1 mount running OnStepX 10.28x. It
 
 The documented modifications include TMC2209 UART control, FRAM-based settings storage, 400-step motors, shorter drive belts and a lower-profile RA brake.
 
-The guide is based on my working, physically modified mount. Photographs, firmware configuration and supporting references document my installation, with uncertain or unverified hardware connections identified separately. The firmware source is based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`.
+The guide is based on my working, physically modified mount. Photographs, firmware configuration and supporting references document my installation, with uncertain or unverified hardware connections identified separately. The firmware source is based on upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`. The JUWEI17 ships with classic OnStep 4.24, not OnStepX. The OnStepX configuration here is my own port and doesn't reproduce the factory firmware's settings.
 
 **Board compatibility:** these instructions apply to the original JUWEI17 v1 PCB, not the newer Triton Goto collaboration board.
 
@@ -30,7 +30,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
   - [Wiring the brake pigtail](#wiring-the-brake-pigtail)
 
 **Firmware**
-- [Differences from stock OnStepX](#differences-from-stock-onstepx)
+- [Differences from upstream OnStepX defaults](#differences-from-upstream-onstepx-defaults)
 - [Build](#build)
   - [Using a CI-built image](#using-a-ci-built-image)
     - [Flashing with esptool (Linux and macOS)](#flashing-with-esptool-linux-and-macos)
@@ -273,11 +273,13 @@ A nut that does not sit flat can make the foam wobble as it rotates. This uneven
 2. Cut the pigtail's bare end to length and strip it and the brake's two leads. There is no polarity: either brake wire can go to either pigtail wire. Join each pair with solder and heat-shrink or a suitable crimp splice, insulating each joint separately.
 3. Provide strain relief, check for shorts, and confirm the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
 
-## Differences from stock OnStepX
+## Differences from upstream OnStepX defaults
 
-Besides the hardware settings described above (pinmap, TMC2209 UART, FRAM, DS3231, steps per degree, microsteps, currents, direction and decay mode), this firmware changes the following behaviour compared with upstream commit `65a751825677a03a0b12b15546780b614a206435`. Each change carries a `JUWEI17:` comment in the source. The **Memory** settings save the runtime choice in FRAM, so after the first boot the saved value takes precedence over the compiled default.
+This section compares this repository's OnStepX configuration with the defaults of upstream OnStepX commit `65a751825677a03a0b12b15546780b614a206435`. It does not describe the OnStep 4.24 firmware the JUWEI17 ships with; that is a different codebase with its own settings.
 
-| Setting | Stock | This firmware | Effect |
+Besides the hardware settings described above (pinmap, TMC2209 UART, FRAM, DS3231, steps per degree, microsteps, currents, direction and decay mode), this configuration changes the following behaviour. The **Memory** settings save the runtime choice in FRAM, so after the first boot the saved value takes precedence over the compiled default.
+
+| Setting | Upstream default | This repository | Effect |
 | --- | --- | --- | --- |
 | Manual guide rate at boot, [Guide.cpp](firmware/OnStepX/src/telescope/mount/guide/Guide.cpp) | `GR_20X` | `GR_1X` | Every boot starts the guide rate for ST4 and `:Me#`/`:Mw#`/`:Mn#`/`:Ms#` moves at 1x sidereal instead of 20x. This is a source edit, not a `Config.h` option, so an upstream merge would silently overwrite it. |
 | `GUIDE_TIME_LIMIT` | `10` | `0` | No time cap on those guide moves. A move continues until a stop command arrives or the ST4 button is released. |
@@ -289,7 +291,7 @@ Besides the hardware settings described above (pinmap, TMC2209 UART, FRAM, DS323
 | `SERIAL_RADIO` | `OFF` | `BLUETOOTH` | ESP32 Bluetooth serial is enabled. |
 | `FEATURE1_PURPOSE`, `FEATURE1_PIN`, `FEATURE1_VALUE_DEFAULT` | `OFF` | `SWITCH`, `13`, `ON` | An auxiliary switch named `Feature1` drives GPIO13 HIGH at boot. What GPIO13 drives on this board is not verified; see the [schematic checks](docs/juwei17-schematic.md#checks-on-your-board). Set `FEATURE1_PURPOSE` to `OFF` if you don't use it. |
 
-**Meridian flips stay at stock:** this mount has no home sensing, and I run it without a counterweight, so an unattended flip would rely only on the synced position. The pier-side settings (`MFLIP_AUTOMATIC_DEFAULT`, `MFLIP_AUTOMATIC_MEMORY`, `MFLIP_HOME_MEMORY`, `PIER_SIDE_SYNC_CHANGE_SIDES`, `PIER_SIDE_PREFERRED_DEFAULT`, `PIER_SIDE_PREFERRED_MEMORY`) are therefore left at stock: automatic flips are off at every boot, a sync can't change the pier side, and the preferred side is `BEST`. Earlier builds of this firmware had these on and remembered. Because the Memory settings are now `OFF`, the compiled defaults apply at every boot, whatever an earlier build saved in FRAM. You can still enable automatic flips for a session from your control app. They turn off again at the next boot.
+**Meridian flips stay at upstream defaults:** this mount has no home sensing, and I run it without a counterweight, so an unattended flip would rely only on the synced position. The pier-side settings (`MFLIP_AUTOMATIC_DEFAULT`, `MFLIP_AUTOMATIC_MEMORY`, `MFLIP_HOME_MEMORY`, `PIER_SIDE_SYNC_CHANGE_SIDES`, `PIER_SIDE_PREFERRED_DEFAULT`, `PIER_SIDE_PREFERRED_MEMORY`) are therefore left at the upstream OnStepX defaults: automatic flips are off at every boot, a sync can't change the pier side, and the preferred side is `BEST`. Earlier builds of this repository's OnStepX configuration had these on and remembered. Because the Memory settings are now `OFF`, the compiled defaults apply at every boot, whatever an earlier build saved in FRAM. You can still enable automatic flips for a session from your control app. They turn off again at the next boot.
 
 The only other source edits are the JUWEI17 pinmap ([Pins.Juwei17.h](firmware/OnStepX/src/pinmaps/Pins.Juwei17.h), registered in `Constants.h` and `Models.h`), hardware UART in [Extended.config.h](firmware/OnStepX/Extended.config.h), and the boot-UART startup marker in [OnStepX.ino](firmware/OnStepX/OnStepX.ino) used by the [emulator test](#flashing-with-esptool-linux-and-macos).
 
