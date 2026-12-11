@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A push to a same-repository PR branch triggers both push and pull_request; share one group so only the newer run continues.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-2022
@@ -29,12 +34,21 @@ jobs:
             "ARDUINO_CONFIG_FILE=$(Join-Path $arduinoRoot 'arduino-cli.yaml')"
           ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
 
+      - name: Restore Arduino data directory
+        id: arduino-data
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}\arduino\data
+          key: arduino-data-${{ runner.os }}-cli-1.3.1-esp32-2.0.17
+
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
         with:
           version: "1.3.1"
 
       - name: Install pinned ESP32 core and libraries
+        env:
+          ARDUINO_DATA_CACHE_HIT: ${{ steps.arduino-data.outputs.cache-hit }}
         run: |
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
@@ -42,13 +56,16 @@ jobs:
           arduino-cli config init --dest-file $env:ARDUINO_CONFIG_FILE
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json --config-file $env:ARDUINO_CONFIG_FILE
           arduino-cli core update-index --config-file $env:ARDUINO_CONFIG_FILE
-          # Avoid stale GitHub release redirects without weakening archive verification.
-          $mkspiffsArchive = Join-Path $env:ARDUINO_DIRECTORIES_DOWNLOADS "packages\mkspiffs-0.2.3-arduino-esp32-win32.zip"
-          New-Item -ItemType Directory -Path (Split-Path -Parent $mkspiffsArchive) -Force | Out-Null
-          $mkspiffsUrl = "https://github.com/igrr/mkspiffs/releases/download/0.2.3/mkspiffs-0.2.3-arduino-esp32-win32.zip?download=$([guid]::NewGuid())"
-          Invoke-WebRequest -Uri $mkspiffsUrl -OutFile $mkspiffsArchive -MaximumRetryCount 3 -RetryIntervalSec 5
-          if ((Get-FileHash -LiteralPath $mkspiffsArchive -Algorithm SHA256).Hash -ne "b647f2c2efe6949819c85ea9404271b55c7c9c25bcb98d3b98a1d0ba771adf56") {
-            throw "mkspiffs archive checksum does not match the pinned ESP32 package index."
+          # A restored data directory already contains the installed core, so mkspiffs is not downloaded again.
+          if ($env:ARDUINO_DATA_CACHE_HIT -ne "true") {
+            # Avoid stale GitHub release redirects without weakening archive verification.
+            $mkspiffsArchive = Join-Path $env:ARDUINO_DIRECTORIES_DOWNLOADS "packages\mkspiffs-0.2.3-arduino-esp32-win32.zip"
+            New-Item -ItemType Directory -Path (Split-Path -Parent $mkspiffsArchive) -Force | Out-Null
+            $mkspiffsUrl = "https://github.com/igrr/mkspiffs/releases/download/0.2.3/mkspiffs-0.2.3-arduino-esp32-win32.zip?download=$([guid]::NewGuid())"
+            Invoke-WebRequest -Uri $mkspiffsUrl -OutFile $mkspiffsArchive -MaximumRetryCount 3 -RetryIntervalSec 5
+            if ((Get-FileHash -LiteralPath $mkspiffsArchive -Algorithm SHA256).Hash -ne "b647f2c2efe6949819c85ea9404271b55c7c9c25bcb98d3b98a1d0ba771adf56") {
+              throw "mkspiffs archive checksum does not match the pinned ESP32 package index."
+            }
           }
           arduino-cli core install esp32:esp32@2.0.17 --config-file $env:ARDUINO_CONFIG_FILE
           arduino-cli lib install "Rtc by Makuna@2.5.0" --no-deps --config-file $env:ARDUINO_CONFIG_FILE

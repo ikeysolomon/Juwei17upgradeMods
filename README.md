@@ -30,6 +30,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
   - [Wiring the brake pigtail](#wiring-the-brake-pigtail)
 
 **Firmware**
+- [Differences from stock OnStepX](#differences-from-stock-onstepx)
 - [Build](#build)
   - [Using a CI-built image](#using-a-ci-built-image)
     - [Flashing with esptool (Linux and macOS)](#flashing-with-esptool-linux-and-macos)
@@ -272,18 +273,38 @@ A nut that does not sit flat can make the foam wobble as it rotates. This uneven
 2. Cut the pigtail's bare end to length and strip it and the brake's two leads. There is no polarity: either brake wire can go to either pigtail wire. Join each pair with solder and heat-shrink or a suitable crimp splice, insulating each joint separately.
 3. Provide strain relief, check for shorts, and confirm the supplied brake's 12 V rating before connecting it to the JUWEI17 brake output.
 
+## Differences from stock OnStepX
+
+Besides the hardware settings described above (pinmap, TMC2209 UART, FRAM, DS3231, steps per degree, microsteps, currents, direction and decay mode), this firmware changes the following behaviour compared with upstream commit `65a751825677a03a0b12b15546780b614a206435`. Each change carries a `JUWEI17:` comment in the source. The **Memory** settings save the runtime choice in FRAM, so after the first boot the saved value takes precedence over the compiled default.
+
+| Setting | Stock | This firmware | Effect |
+| --- | --- | --- | --- |
+| Manual guide rate at boot, [Guide.cpp](firmware/OnStepX/src/telescope/mount/guide/Guide.cpp) | `GR_20X` | `GR_1X` | Every boot starts the guide rate for ST4 and `:Me#`/`:Mw#`/`:Mn#`/`:Ms#` moves at 1x sidereal instead of 20x. This is a source edit, not a `Config.h` option, so an upstream merge would silently overwrite it. |
+| `GUIDE_TIME_LIMIT` | `10` | `0` | No time cap on those guide moves. A move continues until a stop command arrives or the ST4 button is released. |
+| `SLEW_RATE_BASE_DESIRED`, `SLEW_RATE_MEMORY` | `1.0`, `OFF` | `3.0`, `ON` | Desired slew rate is 3°/s, and runtime rate changes are remembered. |
+| `STEP_WAVE_FORM` | `SQUARE` | `PULSE` | Shorter step pulses allow higher step rates. Upstream notes `SQUARE` has the best signal integrity. |
+| `MOUNT_ENABLE_IN_STANDBY` | `OFF` | `ON` | Motor drivers stay enabled in standby. |
+| `ST4_INTERFACE`, `ST4_HAND_CONTROL_FOCUSER` | `OFF`, `ON` | `ON`, `OFF` | The ST4 port is enabled, without the focuser button mode. |
+| `STATUS_LED`, `STATUS_MOUNT_LED` | `OFF` | `ON` | Status and mount LEDs on GPIO25. |
+| `SERIAL_RADIO` | `OFF` | `BLUETOOTH` | ESP32 Bluetooth serial is enabled. |
+| `FEATURE1_PURPOSE`, `FEATURE1_PIN`, `FEATURE1_VALUE_DEFAULT` | `OFF` | `SWITCH`, `13`, `ON` | An auxiliary switch named `Feature1` drives GPIO13 HIGH at boot. What GPIO13 drives on this board is not verified; see the [schematic checks](docs/juwei17-schematic.md#checks-on-your-board). Set `FEATURE1_PURPOSE` to `OFF` if you don't use it. |
+
+**Meridian flips stay at stock:** this mount has no home sensing, and I run it without a counterweight, so an unattended flip would rely only on the synced position. The pier-side settings (`MFLIP_AUTOMATIC_DEFAULT`, `MFLIP_AUTOMATIC_MEMORY`, `MFLIP_HOME_MEMORY`, `PIER_SIDE_SYNC_CHANGE_SIDES`, `PIER_SIDE_PREFERRED_DEFAULT`, `PIER_SIDE_PREFERRED_MEMORY`) are therefore left at stock: automatic flips are off at every boot, a sync can't change the pier side, and the preferred side is `BEST`. Earlier builds of this firmware had these on and remembered. Because the Memory settings are now `OFF`, the compiled defaults apply at every boot, whatever an earlier build saved in FRAM. You can still enable automatic flips for a session from your control app. They turn off again at the next boot.
+
+The only other source edits are the JUWEI17 pinmap ([Pins.Juwei17.h](firmware/OnStepX/src/pinmaps/Pins.Juwei17.h), registered in `Constants.h` and `Models.h`), hardware UART in [Extended.config.h](firmware/OnStepX/Extended.config.h), and the boot-UART startup marker in [OnStepX.ino](firmware/OnStepX/OnStepX.ino) used by the [emulator test](#flashing-with-esptool-linux-and-macos).
+
 ## Build
 
 **Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
 
-The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. External actions are pinned to verified commit SHAs. It runs the build-helper and checksum-verifier regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
+The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. A newer run on the same branch cancels an older one still in progress, so a push to a pull-request branch builds once rather than twice. External actions are pinned to verified commit SHAs. It runs the build-helper and checksum-verifier regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
 
 - Arduino CLI **1.3.1**.
 - ESP32 core **2.0.17**, from `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 - **Rtc by Makuna 2.5.0**, for the DS3231 RTC.
 - Howard Dutton's **TMC2209 fork**, pinned to commit [`61503030a4f5eaa21ba0bb8e76a66e63f821267f`](https://github.com/hjd1964/TMC2209/tree/61503030a4f5eaa21ba0bb8e76a66e63f821267f). The registry's similarly named TMC2209 library is not a substitute for this legacy driver.
 
-The workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
+The Arduino data directory, which holds the installed ESP32 core and toolchains, is cached between runs. On a cache miss, the workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
 
 Successful builds save the images as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with a `SHA256SUMS.txt` file, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI also flashes each build into an emulated ESP32 with the [esptool command](#flashing-with-esptool-linux-and-macos) below and checks that the application starts; a release is published only if that passes. CI does not upload to a real controller or verify UART communication, FRAM settings, or motion.
 
@@ -318,10 +339,11 @@ The helper script is Windows PowerShell. On Linux or macOS, skip Arduino CLI and
 
    ```sh
    python3 -m pip install "esptool>=4.5,<5"
-   curl -LO https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/partitions/boot_app0.bin
+   curl -fLO https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/partitions/boot_app0.bin
+   echo "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  boot_app0.bin" | sha256sum -c -
    ```
 
-   Its SHA-256 should be `f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0`.
+   On macOS, replace `sha256sum -c -` with `shasum -a 256 -c -`. The check must print `boot_app0.bin: OK`; don't flash if it fails. `-f` makes `curl` fail on an HTTP error instead of saving the error page.
 2. Find the board's port, usually `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux and `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial-*` on macOS. On Linux, your user may need to be in the `dialout` group. Then flash, replacing the port:
 
    ```sh
