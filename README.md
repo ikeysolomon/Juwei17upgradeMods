@@ -339,10 +339,10 @@ If you don't want to install the libraries and compile, flash an image built by 
 
 The helper script is Windows PowerShell. On Linux or macOS, skip Arduino CLI and flash the release images directly with Espressif's `esptool`. Follow the same [flashing procedure](#flashing-the-juwei17-esp32), but replace step 5 with the commands below. The DIP switches, power, and post-flash checks are unchanged.
 
-1. Install esptool 4.x and download the `boot_app0.bin` that ESP32 core 2.0.17 writes at `0xe000`. Run this in the folder with the release images:
+1. Install esptool 4.14.0, the same version CI uses, and download the `boot_app0.bin` that ESP32 core 2.0.17 writes at `0xe000`. Run this in the folder with the release images:
 
    ```sh
-   python3 -m pip install "esptool>=4.5,<5"
+   python3 -m pip install "esptool==4.14.0"
    curl -fLO https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/partitions/boot_app0.bin
    echo "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  boot_app0.bin" | sha256sum -c -
    ```

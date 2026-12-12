@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Flashes the three firmware images into an emulated ESP32 with the README's esptool command,
 # then boots the emulated flash. Usage: flash-emulator.sh IMAGE_DIR
-# Needs QEMU (Espressif's qemu-system-xtensa) and PYTHON (with esptool 4.x) in the environment.
+# Needs QEMU (Espressif's qemu-system-xtensa) and PYTHON with the esptool version pinned in the README.
 set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
