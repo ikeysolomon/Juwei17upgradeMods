@@ -120,7 +120,7 @@ UART lets OnStepX set the driver microsteps and run/hold current settings. The o
 
 The TMC2209 UART interface is single-wire. Figure A shows the inferred connection: ESP32 RX goes directly to the shared `PDN_UART` line, and ESP32 TX joins it through a likely series resistor. Maintain a common signal ground and check the logic supply before connecting it to the ESP32. Do not connect ESP32 GPIO to the motor-supply rail.
 
-**Driver-pad bridges:** the photos show apparent solder bridges between the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. On my board, the MS1-through-CLK header pins were cut on both modules to isolate those positions from the sockets. Check that no remaining pin stub contacts its socket and that ESP32 TX reaches the bus through the isolation resistor. The [schematic guide](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses) contains the detailed photo assessment and power-off checks.
+**Driver-pad bridges:** the photos show apparent solder bridges between the pads marked `RX` and `TX` on each BTT module, with the green shared-bus wire attached at that joint. These are **module header markings**, not a direct short between ESP32 GPIO23 and GPIO5. On my board, the MS1-through-CLK header pins were cut on both modules, leaving those positions disconnected from the sockets. Check that no remaining pin stub contacts its socket and that ESP32 TX reaches the bus through the isolation resistor. The [schematic guide](docs/juwei17-schematic.md#a-and-b-shared-uart-and-driver-addresses) contains the detailed photo assessment and power-off checks.
 
 **1 kΩ is the nominal isolation resistor value for this standard UART arrangement.** It lets the driver pull the shared line low to reply while ESP32 TX idles high. The resistor under this board's sleeve has not been measured. See the [schematic guide's references and module-specific checks](docs/juwei17-schematic.md#uart-resistor-corroboration) to check whether a module already provides suitable isolation before adding an external resistor.
 
@@ -128,17 +128,19 @@ The TMC2209 UART interface is single-wire. Figure A shows the inferred connectio
 
 As part of the UART modification on my board, the pins from **MS1 down to CLK, inclusive**, were cut on **both BTT TMC2209 V1.3 modules (RA and DEC)**. This is a group of **five consecutive pins on one side only: MS1, MS2, RX, TX, and CLK**. EN, STEP, and DIR on that same side were retained, as was the entire opposite row of motor-output and supply pins.
 
-![BTT TMC2209 V1.3 pin-cut diagram: cut MS1, MS2, RX, TX and CLK on both modules; retain all other header pins](assets/juwei17-tmc2209-pin-cuts.svg)
+![BTT TMC2209 V1.3 pin-cut diagram: MS1, MS2, RX, TX and CLK were cut on both modules; all other header pins were retained](assets/juwei17-tmc2209-pin-cuts.svg)
 
-*Label-side view, matching the supplied pin-label reference with EN at the upper left and DIR at the lower left. Red crosses identify the five pins to cut on each module; they do not mean removing the PCB pads or cutting tracks. Orient by the printed labels, not by the installed module's camera angle.*
+*Label-side view, matching the supplied pin-label reference with EN at the upper left and DIR at the lower left. Red crosses identify the five header pins that were cut on each module; the PCB pads and tracks were left intact. Orient by the printed labels, not by the installed module's camera angle.*
 
 ![Installed TMC2209 module with shortened header pins, cropped from the supplied close-up](assets/juwei17-tmc2209-installed-cut-pins-closeup.jpg)
 
 *Cropped from the supplied installed-module close-up to show the shortened header pins beside the heatsink and green UART wiring. Use the labeled diagram to identify the five cut positions; the pin labels are not readable in this oblique photo. The same cuts were made on both modules.*
 
-The cuts disconnect the five module header positions from the JUWEI17 socket contacts; the module pads remain available for the external UART wiring and address strap. Cutting MS1/MS2 does **not** by itself establish different UART addresses: check the chip-level states in the [address table](#driver-addresses-and-board-revisions), including the module's onboard pulls and the DEC MS1-to-logic-supply strap.
+Where the cut pins no longer contact their socket positions, they isolate those module pads from the corresponding JUWEI17 socket connections; the pads remain available for external UART wiring and an address strap. Cutting MS1/MS2 does **not** by itself establish different UART addresses: check the chip-level states in the [address table](#driver-addresses-and-board-revisions), including the module's onboard pulls and the DEC MS1-to-logic-supply strap.
 
-Disconnect **USB and motor power** before removing or modifying either module. Verify that each cut pin no longer reaches its socket contact, that no loose metal or solder bridges adjacent pads, and that EN, STEP, DIR, and the opposite row remain intact. These cuts apply to this BTT V1.3 installation.
+**Possible rationale (unverified):** A third party made these cuts, and the original reason has not been independently confirmed. One possibility is to keep socket-side signals from interfering with UART operation: isolating MS1/MS2 could leave the driver's UART address inputs under the module's onboard pulls or straps rather than socket wiring, while isolating the RX/TX header positions could keep socket connections off the separately wired UART bus. CLK is a clock input, but why it was cut here is unknown. This is a technical interpretation only; whether any of the five cuts was necessary for this installation remains unverified.
+
+These cuts document this BTT V1.3 installation, not a general UART requirement. Before reproducing any cut, identify the pin and verify its electrical function and socket routing on your board using the [schematic guide's power-off checks](docs/juwei17-schematic.md#checks-on-your-board). Disconnect **USB and motor power** before removing or modifying either module. On an already-modified module, verify that each cut pin no longer reaches its socket contact, that no loose metal or unintended solder bridges adjacent pads, and that EN, STEP, DIR, and the opposite row remain intact.
 
 ### Replacement heatsink details
 
