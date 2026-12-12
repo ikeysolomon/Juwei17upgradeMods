@@ -16,6 +16,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 - [Getting started](#getting-started)
 
 **Hardware modifications** (power off)
+- [Bill of materials (parts, harnesses and tools)](BOM.md)
 - [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
 - [TMC2209 hardware UART](#tmc2209-hardware-uart)
   - [Module pin cuts (both axes)](#module-pin-cuts-both-axes)
@@ -57,7 +58,7 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 
 The guide follows the order of a real build: physical changes first, then firmware, then commissioning. Confirm your board revision and existing hardware first; not every JUWEI17 needs every modification, and the hardware items are independent of one another.
 
-1. Review the [board modifications](#juwei17-board-modifications) and [schematic guide](docs/juwei17-schematic.md).
+1. Review the [bill of materials](BOM.md), [board modifications](#juwei17-board-modifications) and [schematic guide](docs/juwei17-schematic.md).
 2. With USB and 12 V disconnected, make the hardware changes that apply to you:
    - [TMC2209 drivers and UART wiring](#tmc2209-hardware-uart), including [pin cuts](#module-pin-cuts-both-axes) and [driver addresses](#driver-addresses-and-board-revisions).
    - [FRAM wiring](#fram-wiring).
