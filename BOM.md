@@ -1,4 +1,4 @@
-# JUWEI17 v1 upgrade bill of materials
+# JUWEI17 v1 upgrade bill of materials (BOM)
 
 Quantities cover one mount with both RA (right ascension) and DEC (declination) upgraded. This is a shopping and workshop checklist for the **original JUWEI17 v1 PCB**, not the later Triton Goto board or a component list for rebuilding the factory PCB. Buy only the parts for the modifications you are doing. Supplier references identify the parts documented in this build; check fit and availability before ordering.
 
