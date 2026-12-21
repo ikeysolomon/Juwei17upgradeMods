@@ -1,0 +1,48 @@
+{
+  "upstream": "https://github.com/hjd1964/OnStepX.git",
+  "commit": "65a751825677a03a0b12b15546780b614a206435",
+  "intentional": [
+    {
+      "path": "Config.h",
+      "status": "MODIFIED",
+      "sha256": "dcae14db49b17a7a7356286b4ea847338fdc686075c22cfbe063c4e0ca6ebe55",
+      "reason": "JUWEI17 hardware and installation-specific mount, guiding, and behavior settings"
+    },
+    {
+      "path": "Extended.config.h",
+      "status": "MODIFIED",
+      "sha256": "44b54bdef0971cbef6b6bfc01ffd4d4886fc4f83ef597125e7e789e6398593e1",
+      "reason": "JUWEI17 hardware UART configuration"
+    },
+    {
+      "path": "OnStepX.ino",
+      "status": "MODIFIED",
+      "sha256": "a73c8a3584e0ad0bc0932d5566e48d7285242e499ce3cf12da276a6bfc1b24aa",
+      "reason": "Boot-UART startup marker for the emulator test"
+    },
+    {
+      "path": "src/Constants.h",
+      "status": "MODIFIED",
+      "sha256": "033a24cfa750bd1523fe24e81d4f730284f2a13a6b20f6a3a02576aa874c0884",
+      "reason": "Register the JUWEI17 pinmap constant"
+    },
+    {
+      "path": "src/pinmaps/Models.h",
+      "status": "MODIFIED",
+      "sha256": "c9128a08c7337e872dc1aed5513637f5a8bfdfc6bc2fc1702711ce4e5c83d9cd",
+      "reason": "Select the JUWEI17 pinmap"
+    },
+    {
+      "path": "src/pinmaps/Pins.Juwei17.h",
+      "status": "ADDED",
+      "sha256": "e2e631456b0ba26015c459dc8ace281cae71292077840f338d43e358736f8236",
+      "reason": "JUWEI17 board pinmap"
+    },
+    {
+      "path": "src/telescope/mount/guide/Guide.cpp",
+      "status": "MODIFIED",
+      "sha256": "fd18aa6a67483910b815810b08b69428f7d0e69b0e195ca09598dbb462ec8c29",
+      "reason": "Start both manual guide axes at 1x rather than 20x sidereal"
+    }
+  ]
+}

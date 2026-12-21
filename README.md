@@ -296,6 +296,18 @@ Besides the hardware settings described above (pinmap, TMC2209 UART, FRAM, DS323
 
 The only other source edits are the JUWEI17 pinmap ([Pins.Juwei17.h](firmware/OnStepX/src/pinmaps/Pins.Juwei17.h), registered in `Constants.h` and `Models.h`), hardware UART in [Extended.config.h](firmware/OnStepX/Extended.config.h), and the boot-UART startup marker in [OnStepX.ino](firmware/OnStepX/OnStepX.ino) used by the [emulator test](#flashing-with-esptool-linux-and-macos).
 
+### Checking upstream divergence
+
+With Git on `PATH` and network access, run from the repository root in PowerShell:
+
+```powershell
+.\scripts\report-onstepx-divergence.ps1
+```
+
+The report clones upstream into a temporary directory, compares the pinned commit with the actual vendored working files (including untracked files), and counts commits on upstream's default branch that are not in the pin. Diverged or rewound history is called out separately. It compares file contents, treating CRLF and LF as equivalent in files without NUL bytes; it does not check file permissions. It never merges or changes either source tree. Network or Git errors cause the command to fail instead of reporting an up-to-date result.
+
+`INTENTIONAL` means the file and its current content match the reviewed JUWEI17 changes in [onstepx-divergence.json](scripts/onstepx-divergence.json). `REVIEW` identifies other differences, altered documented files, or missing documented changes; it does not mean they are necessarily mistakes. The three vendored documentation edits are currently unclassified. The fingerprints cover whole files, not individual hunks, so inspect the actual diff before accepting a change. After reviewing an intended modification, update its manifest entry and fingerprint (the report prints the current normalized SHA-256 for an altered documented file). When changing the pin, review all differences, update the manifest and this guide, and verify that the guide-rate and other custom behavior are still present.
+
 ## Build
 
 **Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
