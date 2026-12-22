@@ -1,4 +1,4 @@
-# JUWEI17 OnStepX 10.28x Firmware
+[![Build ESP32 firmware](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml/badge.svg?branch=main)](https://github.com/ikeysolomon/Juwei17upgradeMods/actions/workflows/build-esp32.yml)
 
 This repository documents a modified JUWEI17 v1 mount running OnStepX 10.28x. It contains the customised firmware, hardware modification details, wiring references, build and upload tools, and commissioning procedures used for this upgrade.
 
