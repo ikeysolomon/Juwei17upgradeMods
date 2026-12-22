@@ -21,7 +21,7 @@ foreach ($line in Get-Content -LiteralPath $sumsFile) {
     if ($line.Trim() -notmatch '^([0-9A-Fa-f]{64}) [ *](.+)$') {
         throw "Unrecognised line in SHA256SUMS.txt: $line"
     }
-    $hash = $Matches[1]
+    $hash = $Matches[1].ToLowerInvariant()
     $name = $Matches[2]
     if ($name -match '[\\/:]' -or $name -eq '..') {
         throw "SHA256SUMS.txt lists a path outside the image directory: $name"
@@ -50,7 +50,7 @@ foreach ($name in ($expected.Keys | Sort-Object)) {
         Write-Output "MISSING     $name"
         $failed++
     }
-    elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $expected[$name]) {
+    elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected[$name]) {
         Write-Output "MISMATCH    $name"
         $failed++
     }

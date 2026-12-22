@@ -42,6 +42,12 @@ try {
     Invoke-Verifier (New-Release "good with spaces") 0 "All 3 checksums match."
     Invoke-Verifier (New-Release "binary marker" " *") 0 "All 3 checksums match."
 
+    $uppercase = New-Release "uppercase hash"
+    $sums = Join-Path $uppercase "SHA256SUMS.txt"
+    $lines = Get-Content -LiteralPath $sums | ForEach-Object { $_.ToUpperInvariant() }
+    Set-Content -LiteralPath $sums -Value $lines
+    Invoke-Verifier $uppercase 0 "All 3 checksums match."
+
     $tampered = New-Release "tampered"
     Add-Content -LiteralPath (Join-Path $tampered "OnStepX.ino.bin") -Value "changed"
     Invoke-Verifier $tampered 1 "MISMATCH    OnStepX.ino.bin"

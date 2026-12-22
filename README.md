@@ -312,16 +312,18 @@ The report clones upstream into a temporary directory, compares the pinned commi
 
 **Firmware target: ESP32 mount controller.** Building and uploading this repository updates OnStepX on the ESP32 only; it does **not** update the separate ESP12 Wi-Fi module.
 
-The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, and can also be started manually. A newer run on the same branch cancels an older one still in progress, so a push to a pull-request branch builds once rather than twice. External actions are pinned to verified commit SHAs. It runs the build-helper and checksum-verifier regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
+The [ESP32 build workflow](.github/workflows/build-esp32.yml) runs on every push and pull request, can also be started manually, and checks upstream divergence daily. A newer run on the same branch cancels an older one still in progress, so a push to a pull-request branch builds once rather than twice. External actions are pinned to verified commit SHAs. It runs the build-helper and checksum-verifier regression tests and compiles the actual JUWEI17 firmware on Windows with a pinned toolchain:
 
 - Arduino CLI **1.3.1**.
 - ESP32 core **2.0.17**, from `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 - **Rtc by Makuna 2.5.0**, for the DS3231 RTC.
-- Howard Dutton's **TMC2209 fork**, pinned to commit [`61503030a4f5eaa21ba0bb8e76a66e63f821267f`](https://github.com/hjd1964/TMC2209/tree/61503030a4f5eaa21ba0bb8e76a66e63f821267f). The registry's similarly named TMC2209 library is not a substitute for this legacy driver.
+- Howard Dutton's **TMC2209 fork**, pinned to commit [`61503030a4f5eaa21ba0bb8e76a66e63f821267f`](https://github.com/hjd1964/TMC2209/tree/61503030a4f5eaa21ba0bb8e76a66e63f821267f). The workflow verifies archive SHA-256 `87cc471d1fae00b0f195b6f11473cd3fec51fc137c6be789c2e2af04f439d383`. The registry's similarly named TMC2209 library is not a substitute for this legacy driver.
 
 The Arduino data directory, which holds the installed ESP32 core and toolchains, is cached between runs. On a cache miss, the workflow prefetches the Windows `mkspiffs` 0.2.3 archive into Arduino's download cache using a fresh release URL to avoid stale redirects returning an error page. It verifies the SHA-256 from the ESP32 package index before installing the core; Arduino's own checksum verification remains enabled.
 
 Successful builds save the images, with a `SHA256SUMS.txt` file, as the `juwei17-esp32-firmware` Actions artifact. Pushing a version tag such as `v1.1.0` also publishes the application, bootloader and partition-table images, with their `SHA256SUMS.txt`, as a [GitHub Release](https://github.com/ikeysolomon/Juwei17upgradeMods/releases) for that tag. CI also flashes each build into an emulated ESP32 with the [esptool command](#flashing-with-esptool-linux-and-macos) below and checks that the application starts; a release is published only if that passes. CI does not upload to a real controller or verify UART communication, FRAM settings, or motion.
+
+The build workflow attests its three compiled images in GitHub and verifies pinned `mkspiffs` and TMC2209 archives. A daily upstream-divergence report is uploaded as a separate CI artifact.
 
 ### Using a CI-built image
 
