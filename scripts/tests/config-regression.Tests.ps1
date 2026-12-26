@@ -45,5 +45,5 @@ foreach ($entry in $expected.GetEnumerator()) {
     Assert-True ($actual -ceq $entry.Value) "$($entry.Key) must be '$($entry.Value)', found '$actual'."
 }
 
-Write-Output "PASS: JUWEI17 board, FRAM, both TMC2209 UART axes, steps/degree, microsteps, current limits and SpreadCycle configuration."
+Write-Output "PASS: JUWEI17 board, FRAM, AXIS1/AXIS2 reverse direction, both TMC2209 UART axes, steps/degree, microsteps, current limits and SpreadCycle configuration."
 exit 0
