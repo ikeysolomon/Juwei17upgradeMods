@@ -14,6 +14,7 @@ if (!(Test-Path -LiteralPath $configPath -PathType Leaf)) {
 $config = [System.IO.File]::ReadAllText($configPath)
 $expected = [ordered]@{
     PINMAP = "JUWEI17"
+    AXIS1_REVERSE = "ON"
     NV_DRIVER = "NV_MB85RC64"
     AXIS1_DRIVER_MODEL = "TMC2209"
     AXIS1_DRIVER_UART = "ON"
@@ -22,6 +23,7 @@ $expected = [ordered]@{
     AXIS1_DRIVER_IHOLD = "500"
     AXIS1_DRIVER_IRUN = "1200"
     AXIS1_DRIVER_DECAY = "SPREADCYCLE"
+    AXIS2_REVERSE = "ON"
     AXIS2_DRIVER_MODEL = "TMC2209"
     AXIS2_DRIVER_UART = "ON"
     AXIS2_STEPS_PER_DEGREE = "7184.222"
