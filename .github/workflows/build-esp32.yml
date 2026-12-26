@@ -91,6 +91,9 @@ jobs:
       - name: Test build helper
         run: .\scripts\tests\build-esp32.Tests.ps1
 
+      - name: Test JUWEI17 configuration regression
+        run: .\scripts\tests\config-regression.Tests.ps1
+
       - name: Test firmware checksum verifier
         run: .\scripts\tests\verify-firmware.Tests.ps1
 
@@ -100,6 +103,10 @@ jobs:
       - name: Test build helper (Windows PowerShell 5.1)
         shell: powershell
         run: .\scripts\tests\build-esp32.Tests.ps1
+
+      - name: Test JUWEI17 configuration regression (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\scripts\tests\config-regression.Tests.ps1
 
       - name: Test firmware checksum verifier (Windows PowerShell 5.1)
         shell: powershell
