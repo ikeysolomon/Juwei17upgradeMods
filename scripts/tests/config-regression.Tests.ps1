@@ -2,6 +2,8 @@ $ErrorActionPreference = "Stop"
 
 $configPath = Join-Path (Split-Path -Parent $PSScriptRoot) "..\firmware\OnStepX\Config.h"
 $configPath = [System.IO.Path]::GetFullPath($configPath)
+$guidePath = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $PSScriptRoot) "..\firmware\OnStepX\src\telescope\mount\guide\Guide.cpp"))
+$extendedConfigPath = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $PSScriptRoot) "..\firmware\OnStepX\Extended.config.h"))
 
 function Assert-True($Condition, [string]$Message) {
     if (!$Condition) { throw $Message }
@@ -45,5 +47,22 @@ foreach ($entry in $expected.GetEnumerator()) {
     Assert-True ($actual -ceq $entry.Value) "$($entry.Key) must be '$($entry.Value)', found '$actual'."
 }
 
-Write-Output "PASS: JUWEI17 board, FRAM, AXIS1/AXIS2 reverse direction, both TMC2209 UART axes, steps/degree, microsteps, current limits and SpreadCycle configuration."
+foreach ($path in @($guidePath, $extendedConfigPath)) {
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+        throw "Required JUWEI17 configuration source was not found: $path"
+    }
+}
+
+$guide = [System.IO.File]::ReadAllText($guidePath)
+foreach ($axis in @("axis1RateSelect", "axis2RateSelect")) {
+    $name = [regex]::Escape($axis)
+    $matches = [regex]::Matches($guide, "(?m)^\s*settings\.$name\s*=\s*GR_1X\s*;")
+    Assert-True ($matches.Count -eq 1) "Guide.cpp must set settings.$axis to GR_1X exactly once; found $($matches.Count)."
+}
+
+$extendedConfig = [System.IO.File]::ReadAllText($extendedConfigPath)
+$uartMatches = [regex]::Matches($extendedConfig, "(?m)^\s*#\s*define\s+SERIAL_TMC_HARDWARE_UART\s*$")
+Assert-True ($uartMatches.Count -eq 1) "Extended.config.h must define SERIAL_TMC_HARDWARE_UART exactly once; found $($uartMatches.Count)."
+
+Write-Output "PASS: JUWEI17 board, FRAM, both reversed axes, 1x manual guide rates, hardware TMC UART, both TMC2209 axes, steps/degree, microsteps, current limits and SpreadCycle configuration."
 exit 0
