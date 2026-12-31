@@ -534,7 +534,7 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 
 1. Stop tracking and slewing, unload the mount, and keep it stationary. Query `:GVN#` and confirm the expected firmware version. Record existing axis settings before changing them, especially direction and travel limits.
 2. Send `:SXAC,0#` to enable runtime axis settings. Expect `1` for success; `0` is failure. Restart the controller and reconnect before proceeding, so any pending revert/default settings are handled during initialization. Keep the drivers powered whenever the controller starts.
-3. Read all six parameters in the table below for both axes **before writing anything**. Each read returns `value,min,max,type,name#`; compare the **first field** with the target and the **last field** with the expected name token in the table. These names are literal tokens such as `$8`, not English labels or command parameter numbers. **Stop without writing if any token differs, a read returns a bare `0`, or a response is missing.**
+3. Read all seven parameters in the table below for both axes **before writing anything**. Each read returns `value,min,max,type,name#`; compare the **first field** with the target and the **last field** with the expected name token in the table. These names are literal tokens such as `$8`, not English labels or command parameter numbers. **Stop without writing if any token differs, a read returns a bare `0`, or a response is missing.**
 4. Write any values that differ, using `:SXA1,p,value#` for RA and `:SXA2,p,value#` for DEC. Each write must return `1`. For example, send `:SXA1,1,7184.222#` and `:SXA2,1,7184.222#` to set the axis scales. Use the same format for microsteps and currents in the table.
 
    Choose the write order from the old values: tracking microsteps must stay at least as large as goto microsteps, and hold current must not exceed run current. Lower goto microsteps before lowering tracking microsteps if needed. Lower hold current before lowering run current, or raise run current before raising hold current. Do not continue past a rejected write.
@@ -542,6 +542,7 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 | Parameter `p` | Setting | Target for both axes | Expected name token | RA read | DEC read |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Steps per degree | 7184.222 | `$1` | `:GXA1,1#` | `:GXA2,1#` |
+| 4 | Motor direction reversed | 1 | `$7` | `:GXA1,4#` | `:GXA2,4#` |
 | 5 | Tracking microsteps | 16 | `$8` | `:GXA1,5#` | `:GXA2,5#` |
 | 6 | Goto microsteps | 16 | `$9` | `:GXA1,6#` | `:GXA2,6#` |
 | 7 | Hold current setting (mA) | 500 | `$12` | `:GXA1,7#` | `:GXA2,7#` |
@@ -550,7 +551,7 @@ Use a mount-control application's raw OnStep command facility, or a serial termi
 
 `OFF` goto overrides in Config.h resolve to the tracking microsteps and run current when defaults are loaded. Existing FRAM overrides do not automatically follow a later change to those values, so check the goto parameters explicitly.
 
-5. Read all twelve values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
+5. Read all fourteen values back while still stationary. This confirms what was saved, **not what is currently active**. These parameters take effect at startup, not when the write command returns.
 6. Allow the FRAM writes to finish, then power-cycle the controller and reconnect. Query `:GVN#` again and repeat every read in the table. Check that the values survived the restart. If they did not, investigate FRAM and runtime-settings selection before moving anything.
 
 If an axis read still returns a bare `0` after the first restart, check for disabled runtime settings or a pending axis revert. `:SXA1,R#` / `:SXA2,R#` reset an axis to compiled defaults on the **next boot**, including its direction, limits, and driver settings. Use them only when you intend that full reset, then restart and repeat the checks. A whole-device `NV_WIPE` is not needed for this procedure.
