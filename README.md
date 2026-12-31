@@ -12,65 +12,20 @@ The guide is based on my working, physically modified mount. Photographs, firmwa
 
 ## Contents
 
-**Overview**
 - [Getting started](#getting-started)
-
-**Hardware modifications** (power off)
-- [Bill of materials (parts, harnesses and tools)](BOM.md)
-- [JUWEI17 board modifications](#juwei17-board-modifications) / [Schematic guide](docs/juwei17-schematic.md)
-- [TMC2209 hardware UART](#tmc2209-hardware-uart)
-  - [Module pin cuts (both axes)](#module-pin-cuts-both-axes)
-  - [Driver addresses and board revisions](#driver-addresses-and-board-revisions)
-- [FRAM wiring](#fram-wiring)
-- [400-step motors](#400-step-motors)
-  - [Spliced motor wiring harness](#spliced-motor-wiring-harness)
-- [Belt adjustment](#belt-adjustment)
-- [Lower-profile 12 V RA brake](#lower-profile-12-v-ra-brake)
-  - [Parts to order](#parts-to-order)
-  - [Fitting the brake](#fitting-the-brake)
-  - [Wiring the brake pigtail](#wiring-the-brake-pigtail)
-
-**Firmware**
-- [Differences from upstream OnStepX defaults](#differences-from-upstream-onstepx-defaults)
-- [Build](#build)
-  - [Using a CI-built image](#using-a-ci-built-image)
-    - [Flashing with esptool (Linux and macOS)](#flashing-with-esptool-linux-and-macos)
-  - [Building locally](#building-locally)
-- [USB serial speeds](#usb-serial-speeds)
-- [DIP-switch modes](#dip-switch-modes)
-- [Flashing the JUWEI17 ESP32](#flashing-the-juwei17-esp32)
-- [ESP12 / ESP-12F flashing references](#esp12--esp-12f-flashing-references)
-
-**Commissioning**
-- [FRAM settings](#fram)
-  - [Set, restart, then verify](#set-restart-then-verify)
-- [Checking UART communication](#checking-uart-communication)
-- [Test unloaded axis movement](#test-unloaded-axis-movement)
-
-**Results and reference**
-- [Known issues and verification limits](knownissues.md)
-- [Observed guiding](#observed-guiding)
-- [Source layout](#source-layout)
-- [Contributing](#contributing)
-- [License and attribution](#license-and-attribution)
+- [Hardware modifications](#juwei17-board-modifications): [BOM](BOM.md), [schematic](docs/juwei17-schematic.md), [TMC2209 UART](#tmc2209-hardware-uart), [FRAM](#fram-wiring), [motors](#400-step-motors), [belts](#belt-adjustment), [RA brake](#lower-profile-12-v-ra-brake)
+- [Firmware configuration](#differences-from-upstream-onstepx-defaults) and [build](#build): [CI images](#using-a-ci-built-image), [local build](#building-locally), [serial speeds](#usb-serial-speeds), [DIP switches](#dip-switch-modes), [flashing](#flashing-the-juwei17-esp32), [ESP12 references](#esp12--esp-12f-flashing-references)
+- [Commissioning](#commissioning): [FRAM settings](#fram), [UART checks](#checking-uart-communication), [unloaded motion test](#test-unloaded-axis-movement)
+- [Known issues](knownissues.md), [observed guiding](#observed-guiding), [source layout](#source-layout), [contributing](#contributing), [license](#license-and-attribution)
 
 ## Getting started
 
-The guide follows the order of a real build: physical changes first, then firmware, then commissioning. Confirm your board revision and existing hardware first; not every JUWEI17 needs every modification, and the hardware items are independent of one another.
+Confirm the board revision first: this guide is for the original JUWEI17 v1 PCB, and not every mount needs every modification.
 
-1. Review the [bill of materials](BOM.md), [board modifications](#juwei17-board-modifications) and [schematic guide](docs/juwei17-schematic.md).
-2. With USB and 12 V disconnected, make the hardware changes that apply to you:
-   - [TMC2209 drivers and UART wiring](#tmc2209-hardware-uart), including [pin cuts](#module-pin-cuts-both-axes) and [driver addresses](#driver-addresses-and-board-revisions).
-   - [FRAM wiring](#fram-wiring).
-   - [400-step motors and harnesses](#400-step-motors).
-   - [Belts](#belt-adjustment).
-   - [RA brake](#lower-profile-12-v-ra-brake).
-3. Get the ESP32 firmware: download the [latest release image](#using-a-ci-built-image), which needs no compiler or libraries, or [build it locally](#building-locally).
-4. [Flash the controller](#flashing-the-juwei17-esp32) using the documented [DIP-switch configuration](#dip-switch-modes).
-5. Commission the mount in this order, without moving it until the last step:
-   1. [Set, restart, then verify the FRAM settings](#set-restart-then-verify).
-   2. [Verify two-way UART communication](#checking-uart-communication).
-   3. [Test unloaded axis movement and direction](#test-unloaded-axis-movement).
+1. Review the [BOM](BOM.md), [board modifications](#juwei17-board-modifications) and [schematic guide](docs/juwei17-schematic.md).
+2. With USB and 12 V disconnected, make only the required [hardware changes](#juwei17-board-modifications).
+3. Download a [CI-built image](#using-a-ci-built-image) or [build locally](#building-locally), then [flash the ESP32](#flashing-the-juwei17-esp32) using the correct [DIP-switch mode](#dip-switch-modes).
+4. Before moving the mount, [set and verify FRAM settings](#set-restart-then-verify), [check two-way UART](#checking-uart-communication), then [test unloaded movement](#test-unloaded-axis-movement).
 
 ## JUWEI17 board modifications
 
