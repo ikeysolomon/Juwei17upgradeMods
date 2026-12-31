@@ -39,6 +39,7 @@ try {
     Write-Ascii (Join-Path $upstream "guide.txt") "upstream`n"
     Write-Ascii (Join-Path $upstream "deleted.txt") "deleted`n"
     Write-Ascii (Join-Path $upstream "line-endings.txt") "same`n"
+    Write-Ascii (Join-Path $upstream "critical.txt") "upstream baseline`n"
     & $git -C $upstream add .
     & $git -C $upstream commit --quiet -m "Pinned"
     if ($LASTEXITCODE -ne 0) { throw "Unable to create upstream fixture" }
@@ -47,14 +48,17 @@ try {
     Write-Ascii (Join-Path $vendor "line-endings.txt") "same`r`n"
     Write-Ascii (Join-Path $vendor "added.txt") "unclassified`n"
     Write-Ascii (Join-Path $vendor "board.txt") "board`n"
+    Write-Ascii (Join-Path $vendor "critical.txt") "reviewed customization`n"
     $guideHash = (Get-FileHash -LiteralPath (Join-Path $vendor "guide.txt") -Algorithm SHA256).Hash.ToLowerInvariant()
     $boardHash = (Get-FileHash -LiteralPath (Join-Path $vendor "board.txt") -Algorithm SHA256).Hash.ToLowerInvariant()
+    $criticalHash = (Get-FileHash -LiteralPath (Join-Path $vendor "critical.txt") -Algorithm SHA256).Hash.ToLowerInvariant()
     $manifest = @{
         upstream = $upstream
         commit = $pin
         intentional = @(
             @{ path = "guide.txt"; status = "MODIFIED"; sha256 = $guideHash; reason = "guide rate" },
-            @{ path = "board.txt"; status = "ADDED"; sha256 = $boardHash; reason = "board pinmap" }
+            @{ path = "board.txt"; status = "ADDED"; sha256 = $boardHash; reason = "board pinmap" },
+            @{ path = "critical.txt"; status = "MODIFIED"; sha256 = $criticalHash; reason = "required firmware setting"; failOnReview = $true }
         )
     }
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
@@ -65,8 +69,15 @@ try {
     Assert-Contains $text "INTENTIONAL ADDED board.txt - board pinmap"
     Assert-Contains $text "REVIEW DELETED deleted.txt"
     Assert-Contains $text "REVIEW ADDED added.txt"
-    Assert-Contains $text "Total differing files: 4"
+    Assert-Contains $text "INTENTIONAL MODIFIED critical.txt - required firmware setting"
+    Assert-Contains $text "Total differing files: 5"
     if ($text.Contains("line-endings.txt")) { throw "Line endings alone should not be reported." }
+
+    Write-Ascii (Join-Path $vendor "critical.txt") "unreviewed customization drift`n"
+    $text = Invoke-Report 1
+    Assert-Contains $text "REVIEW MODIFIED critical.txt - documented change differs"
+    Assert-Contains $text "A required JUWEI17 firmware customization drifted"
+    Write-Ascii (Join-Path $vendor "critical.txt") "reviewed customization`n"
 
     Write-Ascii (Join-Path $upstream "new.txt") "new upstream commit`n"
     & $git -C $upstream add .
@@ -103,7 +114,7 @@ try {
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
     $text = Invoke-Report 1
     Assert-Contains $text "Unable to clone upstream"
-    Write-Output "PASS: upstream history and rewrite, additions, deletions, reviewed and changed customizations, missing changes, line endings, invalid pin, and upstream failure."
+    Write-Output "PASS: upstream history and rewrite, additions, deletions, reviewed and changed customizations, critical drift failure, missing changes, line endings, invalid pin, and upstream failure."
 }
 finally {
     if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
