@@ -117,13 +117,7 @@ jobs:
         run: .\scripts\tests\report-onstepx-divergence.Tests.ps1
 
       - name: Report OnStepX upstream divergence
-        continue-on-error: true
-        run: |
-          $report = & .\scripts\report-onstepx-divergence.ps1 2>&1
-          $exitCode = $LASTEXITCODE
-          $report | Set-Content -LiteralPath onstepx-divergence.txt -Encoding utf8
-          $report
-          if ($exitCode -ne 0) { exit $exitCode }
+        run: .\scripts\report-onstepx-divergence.ps1 | Tee-Object onstepx-divergence.txt
 
       - name: Save OnStepX divergence report
         if: always()
