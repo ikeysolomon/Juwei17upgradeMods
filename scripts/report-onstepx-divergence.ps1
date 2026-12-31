@@ -87,6 +87,7 @@ try {
     foreach ($path in $vendorFiles.Keys) { [void]$paths.Add($path) }
     $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
     $differences = 0
+    $failBuild = $false
     foreach ($path in ($paths | Sort-Object)) {
         if (!$upstreamFiles.ContainsKey($path)) { $status = "ADDED" }
         elseif (!$vendorFiles.ContainsKey($path)) { $status = "DELETED" }
@@ -103,6 +104,7 @@ try {
             }
             else {
                 Write-Output "REVIEW $status $path - documented change differs from its reviewed fingerprint: $($entry.reason)"
+                if ($entry.failOnReview -eq $true) { $failBuild = $true }
                 if ($status -ne "DELETED") {
                     Write-Output "  Current normalized SHA256: $(Get-ContentHash $vendorFiles[$path])"
                 }
@@ -115,9 +117,11 @@ try {
     foreach ($entry in $manifest.intentional) {
         if (!$seen.Contains($entry.path)) {
             Write-Output "REVIEW MISSING CHANGE $($entry.path) - no longer differs from the pin: $($entry.reason)"
+            if ($entry.failOnReview -eq $true) { $failBuild = $true }
         }
     }
     Write-Output "Total differing files: $differences"
+    if ($failBuild) { throw "A required JUWEI17 firmware customization drifted; review the divergence report before merging or releasing." }
 }
 finally {
     $env:GIT_TERMINAL_PROMPT = $oldPrompt
