@@ -12,7 +12,8 @@
       "path": "Extended.config.h",
       "status": "MODIFIED",
       "sha256": "44b54bdef0971cbef6b6bfc01ffd4d4886fc4f83ef597125e7e789e6398593e1",
-      "reason": "JUWEI17 hardware UART configuration"
+      "reason": "JUWEI17 hardware UART configuration",
+      "failOnReview": true
     },
     {
       "path": "OnStepX.ino",
@@ -42,7 +43,8 @@
       "path": "src/telescope/mount/guide/Guide.cpp",
       "status": "MODIFIED",
       "sha256": "fd18aa6a67483910b815810b08b69428f7d0e69b0e195ca09598dbb462ec8c29",
-      "reason": "Start both manual guide axes at 1x rather than 20x sidereal"
+      "reason": "Start both manual guide axes at 1x rather than 20x sidereal",
+      "failOnReview": true
     }
   ]
 }
